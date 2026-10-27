@@ -47,3 +47,15 @@
 - Lesson: array `orders` อยู่ในหน่วยความจำของหน้า refresh แล้วหาย และ frontend validation อย่างเดียวไม่พอสำหรับระบบจริง ต้องตรวจซ้ำที่ server
 - Tags: javascript, dom, form-validation
 - RAG ready: true
+
+## LJ-005: Async, Promise และ CRUD ออร์เดอร์
+
+- Week: 5
+- Topic: async JavaScript, fetch, HTTP, JSON CRUD
+- Problem: ไม่เข้าใจว่าทำไม `404` ไม่เข้า `.catch()` และทำไม `setTimeout(..., 0)` มาทีหลัง Promise
+- Evidence: async trace ได้ลำดับ 1 → 2 → 3 → 4 → 5 → 6 (sync ก่อน, microtask ก่อน timer task); `fetch('/api/nope')` ได้ status 404 แต่ Promise ยัง fulfilled
+- Decision: ทำ `requestJson()` กลางที่ตรวจ `response.ok` ทุกครั้งและ throw Error พร้อม status/body; อ่าน body ด้วย `text()` ก่อนเพื่อรองรับ `204 No Content`
+- Verification: curl ได้ 200 / 201 + Location / 200 / 204 / 404 (ลบซ้ำ) / 422 / 400 ครบ และหน้าเว็บมี loading, success, empty, error
+- Lesson: network failure กับ HTTP error ต่างกัน ต้องแยกให้ผู้ใช้เห็นข้อความที่ถูก
+- Tags: promise, fetch, crud, http-status
+- RAG ready: true

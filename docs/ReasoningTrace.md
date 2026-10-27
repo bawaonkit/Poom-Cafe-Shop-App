@@ -34,3 +34,24 @@
 | จำนวน 0 | quantity `0` | error จำนวน 1–10 | ผ่าน |
 | ข้อมูลถูกต้อง | Poom, Latte, 2 | เพิ่ม "Poom: Latte x 2 = 110 บาท" | ผ่าน |
 | submit สองครั้ง | สองออร์เดอร์ | list มีสองรายการ | ผ่าน |
+
+## Lab 05 — Async + CRUD evidence
+
+หนังสือใช้ NPS API แต่งานร้านกาแฟใช้ `/api/menu` เป็น read-only resource แทน จึงไม่มี API key และไม่ต้องใช้ `.env`
+
+Prediction ของ async trace: `1 → 2 → 3 → 4 → 5 → 6` (เพิ่ม `queueMicrotask` เป็นข้อ 4 จึงมาก่อน timer)
+ผลจริง: ตรงตามที่ทำนาย
+
+| Case | Method + endpoint | Request body | Status ที่ได้ | หลักฐาน |
+|---|---|---|---|---|
+| Health | `GET /health` | – | 200 | `{"status":"ok"}` |
+| Read | `GET /api/menu?category=coffee` | – | 200 | JSON path `data`, `total: 3` |
+| Empty | `GET /api/menu?category=dessert` | – | 200 | `data: []` → UI แสดง empty state |
+| Create | `POST /api/orders` | `{"customerName":"Poom","menuId":"latte","quantity":2}` | 201 | `Location: /api/orders/<id>` |
+| Update | `PATCH /api/orders/:id` | `{"quantity":3}` | 200 | order ล่าสุด |
+| Delete | `DELETE /api/orders/:id` | – | 204 | ไม่มี body |
+| ลบซ้ำ | `DELETE /api/orders/:id` | – | 404 | `Order not found` |
+| Validation | `POST /api/orders` | `{"customerName":"P","menuId":"x","quantity":0}` | 422 | `errors` 3 ช่อง |
+| JSON พัง | `POST /api/orders` | `{` | 400 | `Invalid JSON` |
+
+frontend `minlength` ช่วยผู้ใช้ก่อนส่ง แต่ server validation คือด่านจริง เพราะใครก็ส่ง request ตรงด้วย curl ได้
