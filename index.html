@@ -3,10 +3,95 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Poom Café</title>
+    <title>Poom Café — เมนูร้านกาแฟ</title>
   </head>
   <body>
-    <h1>Poom Café</h1>
-    <p>หน้าแรกของร้านกาแฟ กำลังสร้าง</p>
+    <header>
+      <h1>Poom Café</h1>
+      <p>ร้านกาแฟเล็ก ๆ สำหรับคนเรียนหนัก ตั้งใจชงทุกแก้ว</p>
+    </header>
+
+    <nav aria-label="เมนูหลัก">
+      <a href="#menu">เมนูเครื่องดื่ม</a>
+      <a href="#order">สั่งเครื่องดื่ม</a>
+      <a href="#about">เกี่ยวกับร้าน</a>
+    </nav>
+
+    <main>
+      <section id="menu" aria-labelledby="menu-heading">
+        <h2 id="menu-heading">เมนูเครื่องดื่ม</h2>
+
+        <article class="drink-card">
+          <h3>อเมริกาโน่ (Americano)</h3>
+          <p><strong>หมวด:</strong> กาแฟ</p>
+          <p><strong>ราคา:</strong> 45 บาท</p>
+          <p>เอสเปรสโซเติมน้ำร้อน รสเข้มแต่ไม่หนัก เหมาะกับคนที่อยากตื่นตัวก่อนเข้าเรียน</p>
+        </article>
+
+        <article class="drink-card">
+          <h3>ลาเต้ (Latte)</h3>
+          <p><strong>หมวด:</strong> กาแฟ</p>
+          <p><strong>ราคา:</strong> 55 บาท</p>
+          <p>กาแฟผสมนมสตีมเนื้อนุ่ม ขมน้อย ดื่มง่ายสำหรับคนเริ่มดื่มกาแฟ</p>
+        </article>
+
+        <article class="drink-card">
+          <h3>มอคค่า (Mocha)</h3>
+          <p><strong>หมวด:</strong> กาแฟ</p>
+          <p><strong>ราคา:</strong> 60 บาท</p>
+          <p>กาแฟกับช็อกโกแลตและนม หวานกลมกล่อม เหมาะกับช่วงบ่ายที่อยากได้พลังงาน</p>
+        </article>
+
+        <article class="drink-card">
+          <h3>มัทฉะลาเต้ (Matcha Latte)</h3>
+          <p><strong>หมวด:</strong> ไม่ใช่กาแฟ</p>
+          <p><strong>ราคา:</strong> 65 บาท</p>
+          <p>ชาเขียวมัทฉะกับนม หอมชาชัด สำหรับคนที่ไม่ดื่มกาแฟ</p>
+        </article>
+      </section>
+
+      <section id="order" aria-labelledby="order-heading">
+        <h2 id="order-heading">สั่งเครื่องดื่ม</h2>
+        <form>
+          <label for="customer-name">ชื่อลูกค้า</label>
+          <input id="customer-name" name="customerName" type="text">
+
+          <label for="menu-item">เครื่องดื่ม</label>
+          <select id="menu-item" name="menuItem">
+            <option value="">-- เลือกเครื่องดื่ม --</option>
+            <option value="Americano">อเมริกาโน่</option>
+            <option value="Latte">ลาเต้</option>
+            <option value="Mocha">มอคค่า</option>
+            <option value="Matcha Latte">มัทฉะลาเต้</option>
+          </select>
+
+          <label for="quantity">จำนวนแก้ว</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="10" value="1">
+
+          <label for="comment">หมายเหตุ (เช่น หวานน้อย)</label>
+          <textarea id="comment" name="comment"></textarea>
+
+          <button type="submit">สั่งเครื่องดื่ม</button>
+        </form>
+      </section>
+
+      <section id="about" aria-labelledby="about-heading">
+        <h2 id="about-heading">เกี่ยวกับร้าน</h2>
+        <table>
+          <caption>เวลาเปิดร้าน</caption>
+          <thead>
+            <tr><th scope="col">วัน</th><th scope="col">เวลา</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>จันทร์–ศุกร์</td><td>07:30–18:00</td></tr>
+            <tr><td>เสาร์–อาทิตย์</td><td>09:00–17:00</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer>
+      <p>Poom Café — งานฝึก DTI201</p>
+    </footer>
   </body>
 </html>
