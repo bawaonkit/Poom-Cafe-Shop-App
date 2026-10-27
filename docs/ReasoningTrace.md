@@ -55,3 +55,26 @@ Prediction ของ async trace: `1 → 2 → 3 → 4 → 5 → 6` (เพิ�
 | JSON พัง | `POST /api/orders` | `{` | 400 | `Invalid JSON` |
 
 frontend `minlength` ช่วยผู้ใช้ก่อนส่ง แต่ server validation คือด่านจริง เพราะใครก็ส่ง request ตรงด้วย curl ได้
+
+## Lab 06 — Component tree และผลการค้นหา
+
+```text
+App
+  MenuPage            (เจ้าของ state: query, reversed)
+    DrinkFilters      (props: query, onQueryChange)
+    DrinkList         (props: drinks = visibleDrinks)
+      DrinkCard x N   (props: drink, state: open)
+```
+
+พิมพ์ → `onChange` → `onQueryChange` (= `setQuery`) → render ใหม่ → `filter` → `DrinkList`
+
+| คำค้น | ผลที่ต้องเห็น | ผลจริง |
+|---|---|---|
+| ว่าง | 5 เมนู | 5 |
+| `latte` | 2 (Latte, Matcha Latte) | 2 |
+| ` LATTE ` | 2 (trim + ไม่สนตัวพิมพ์) | 2 |
+| `ชา` | 2 (ชาไทย, มัทฉะลาเต้ จากหมวด) | 2 |
+| `กาแฟ` | 3 | 3 |
+| `zzzz` | 0 + empty state | 0, "ไม่พบเมนูที่ค้นหา" |
+
+ปุ่ม "ล้างคำค้น" เรียก `onQueryChange('')` จุดเดียว แล้วเห็นครบ 5 เมนู

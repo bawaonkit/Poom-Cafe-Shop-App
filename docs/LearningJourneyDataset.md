@@ -59,3 +59,15 @@
 - Lesson: network failure กับ HTTP error ต่างกัน ต้องแยกให้ผู้ใช้เห็นข้อความที่ถูก
 - Tags: promise, fetch, crud, http-status
 - RAG ready: true
+
+## LJ-006: React components ของเมนูร้านกาแฟ
+
+- Week: 6
+- Topic: React, TSX, props, state, derived data, keys
+- Problem: เมนูหลายรายการเขียน HTML ซ้ำ ๆ และค้นหาไม่ได้
+- Evidence: ทุกการ์ดมีโครงเดียวกัน ต่างกันแค่ข้อมูล
+- Decision: สร้าง `DrinkCard` รับ props `drink`, `DrinkList` ใช้ `map` + `key={drink.id}` และ empty state, `MenuPage` เป็นเจ้าของ `query` แล้วส่งให้ `DrinkFilters` (ค่า + callback) และคำนวณ `visibleDrinks` แบบ derived data
+- Verification: ตารางค้นหาใน ReasoningTrace ผ่าน, เปิดรายละเอียดเมนูแรกแล้วกด "เรียงกลับด้าน" สถานะเปิดยังติดกับอเมริกาโน่, `npm run build` ผ่าน
+- Lesson: props คือใบออร์เดอร์จาก parent, state คือสมุดของ component; ข้อมูลที่คำนวณได้ไม่ต้องเก็บเป็น state
+- Tags: react, props, state, derived-data, keys
+- RAG ready: true
