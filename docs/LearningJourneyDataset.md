@@ -71,3 +71,15 @@
 - Lesson: props คือใบออร์เดอร์จาก parent, state คือสมุดของ component; ข้อมูลที่คำนวณได้ไม่ต้องเก็บเป็น state
 - Tags: react, props, state, derived-data, keys
 - RAG ready: true
+
+## LJ-007: React form + service layer สำหรับออร์เดอร์
+
+- Week: 7
+- Topic: controlled form, useEffect, cleanup, API service layer
+- Problem: ถ้าเขียน `fetch` ใน component ตรง ๆ ทุกที่ จะเปลี่ยน backend ยากและ error handling ซ้ำซ้อน
+- Evidence: Lab 05 ต้องเขียน `requestJson()` กลางเพื่อจัดการ `response.ok` และ `204`
+- Decision: ย้ายการเรียก API ไป `src/services/orderApi.ts` (getOrders/createOrder/updateOrder/deleteOrder + `ApiError`), ให้ `OrderForm` เป็น controlled form ที่ validate ก่อนส่ง, `OrderPage` โหลดข้อมูลใน `useEffect` พร้อม `AbortController` cleanup, อัปเดต state หลัง API สำเร็จเท่านั้น
+- Verification: Network ได้ GET 200, POST 201, PATCH 200, DELETE 204; ปิด API server แล้วหน้าเว็บแสดง error; ส่ง error แล้วค่าที่กรอกยังอยู่
+- Lesson: ไม่ hard-code URL ใน component; ใช้ `VITE_API_BASE_URL` ซึ่งไม่ใช่ secret
+- Tags: react, forms, useEffect, service-layer
+- RAG ready: true

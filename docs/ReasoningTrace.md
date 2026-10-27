@@ -78,3 +78,18 @@ App
 | `zzzz` | 0 + empty state | 0, "ไม่พบเมนูที่ค้นหา" |
 
 ปุ่ม "ล้างคำค้น" เรียก `onQueryChange('')` จุดเดียว แล้วเห็นครบ 5 เมนู
+
+## Lab 07 — API contract ที่ React คาดหวัง
+
+ระหว่างพัฒนา Vite proxy ส่ง `/api/*` ไปที่ Lab 05 server (`http://127.0.0.1:3000`) จึงไม่ติด CORS
+
+| Function | Request | Success shape | Error shape |
+|---|---|---|---|
+| `getOrders()` | `GET /api/orders` | `200` + `Order[]` | problem JSON `{ title, status }` |
+| `createOrder()` | `POST /api/orders` | `201` + `Order` | `422` + `errors: { field: string[] }` |
+| `updateOrder()` | `PATCH /api/orders/:id` | `200` + `Order` | `404` / `422` |
+| `deleteOrder()` | `DELETE /api/orders/:id` | `204` ไม่มี body | `404` |
+
+UI states: `idle → loading → success (มีข้อมูล / empty) | error`
+
+ทำไม Effect ต้องมี cleanup: ใน Strict Mode React เรียก setup → cleanup → setup ตอน development; `controller.abort()` ทำให้ response เก่าไม่มาเขียนทับ state
