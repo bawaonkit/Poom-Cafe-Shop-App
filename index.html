@@ -55,7 +55,7 @@
 
       <section id="order" aria-labelledby="order-heading">
         <h2 id="order-heading">สั่งเครื่องดื่ม</h2>
-        <form class="order-form">
+        <form class="order-form" novalidate>
           <label for="customer-name">ชื่อลูกค้า</label>
           <input id="customer-name" name="customerName" type="text">
 
@@ -76,6 +76,12 @@
 
           <button type="submit">สั่งเครื่องดื่ม</button>
         </form>
+
+        <p id="form-error" class="form-error" role="alert"></p>
+
+        <h3>ออร์เดอร์ที่รับแล้ว</h3>
+        <p id="order-empty">ยังไม่มีออร์เดอร์</p>
+        <ul id="order-list" class="order-list"></ul>
       </section>
 
       <section id="about" aria-labelledby="about-heading">
@@ -96,5 +102,6 @@
     <footer>
       <p>Poom Café — งานฝึก DTI201</p>
     </footer>
+    <script src="script.js"></script>
   </body>
 </html>

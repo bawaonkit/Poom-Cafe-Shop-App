@@ -35,3 +35,15 @@
 - Lesson: mobile-first ทำให้ layout ปลอดภัยกว่าเริ่มจาก desktop
 - Tags: css, grid, responsive, focus-visible
 - RAG ready: true
+
+## LJ-004: Validate ฟอร์มสั่งเครื่องดื่มด้วย JavaScript
+
+- Week: 4
+- Topic: JavaScript, DOM, events, validation
+- Problem: กดสั่งแล้วหน้า reload และรับข้อมูลว่างได้
+- Evidence: กด submit แล้ว URL มี query string และข้อมูลหาย
+- Decision: ใช้ `event.preventDefault()`, อ่านค่าด้วย `FormData`, `trim()` ก่อนตรวจ, แสดง error ใน `role="alert"`, เก็บออร์เดอร์ใน array แล้ว render ใหม่ด้วย `textContent`
+- Verification: test case 6 กรณีใน ReasoningTrace ผ่านทั้งหมด
+- Lesson: array `orders` อยู่ในหน่วยความจำของหน้า refresh แล้วหาย และ frontend validation อย่างเดียวไม่พอสำหรับระบบจริง ต้องตรวจซ้ำที่ server
+- Tags: javascript, dom, form-validation
+- RAG ready: true
