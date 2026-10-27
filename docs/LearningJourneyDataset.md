@@ -1,0 +1,12 @@
+# Learning Journey Dataset
+
+## LJ-001: เริ่มต้น repo
+
+- Week: 1
+- Topic: git, web foundation
+- Problem: ยังไม่เห็นภาพว่าเว็บแอปมีชั้นอะไรบ้าง
+- Evidence: วาด flow ผู้ใช้ -> browser -> request -> server/API -> database -> response ได้
+- Verification: เปิด index.html และใช้ `git status` ตรวจ repo
+- Lesson: เริ่ม project จากโครงสร้างและ repo hygiene ก่อน (.gitignore กัน `node_modules/` และ `.env`)
+- Tags: git, web-basics, repo-hygiene
+- RAG ready: true
