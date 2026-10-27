@@ -117,7 +117,7 @@ function renderOrders(orders) {
     ...orders.map((order) => {
       const li = document.createElement("li");
       const text = document.createElement("p");
-      text.textContent = `${order.customerName}: ${menuName(order.menuId)} x ${order.quantity}${
+      text.textContent = `${order.customerName}: ${menuName(order.menuId)} (${order.temperature ?? "-"}) x ${order.quantity}${
         order.comment ? ` (${order.comment})` : ""
       }`;
 
@@ -156,6 +156,7 @@ orderForm.addEventListener("submit", async (event) => {
     customerName: String(formData.get("customerName") ?? ""),
     menuId: String(formData.get("menuId") ?? ""),
     quantity: Number(formData.get("quantity")),
+    temperature: String(formData.get("temperature") ?? ""),
     comment: String(formData.get("comment") ?? ""),
   };
   setStatus(orderStatus, "loading", "กำลังส่งออร์เดอร์…");

@@ -93,3 +93,16 @@ App
 UI states: `idle → loading → success (มีข้อมูล / empty) | error`
 
 ทำไม Effect ต้องมี cleanup: ใน Strict Mode React เรียก setup → cleanup → setup ตอน development; `controller.abort()` ทำให้ response เก่าไม่มาเขียนทับ state
+
+## Lab 08 — ฝึกโจทย์กลางภาค (field `temperature`)
+
+- field ใหม่อยู่ใน type `Order` และ `NewOrder` (`coffee-shop-react/src/types.ts`)
+- validation อยู่ใน `validateOrder()` ของ `OrderForm.tsx` และ `validateOrder()` ใน `05-api-async-crud/server.mjs`
+- filter อยู่ใน `OrderPage.tsx` เป็น derived data `visibleOrders`
+
+| Case | Input | Expected | ผลจริง |
+|---|---|---|---|
+| ไม่เลือกแบบ | Poom, ลาเต้, ไม่เลือก | error "กรุณาเลือกแบบ ร้อน/เย็น/ปั่น" | ผ่าน |
+| ข้อมูลถูกต้อง | Poom ลาเต้ เย็น / Mint อเมริกาโน่ ร้อน | badge "เย็น", "ร้อน" | ผ่าน |
+| กรองแล้วไม่เจอ | filter = ปั่น | "ไม่มีออร์เดอร์ที่ตรงกับตัวกรอง" | ผ่าน |
+| ส่งค่าผิดตรงถึง API | `temperature: "warm"` ด้วย curl | 422 `errors.temperature` | ผ่าน |

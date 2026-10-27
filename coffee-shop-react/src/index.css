@@ -247,3 +247,47 @@ button.danger {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }
+
+fieldset {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+legend {
+  font-weight: 600;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 1rem;
+  font-weight: 400;
+}
+
+.radio input {
+  display: inline;
+  width: auto;
+  margin: 0;
+}
+
+.inline-filter {
+  margin-bottom: 0.75rem;
+}
+
+.badge-hot {
+  background: #fde2d4;
+  color: #8a2c0d;
+}
+
+.badge-iced {
+  background: #d8ecfb;
+  color: #0b4a7a;
+}
+
+.badge-frappe {
+  background: #e7e0f7;
+  color: #4a2c86;
+}

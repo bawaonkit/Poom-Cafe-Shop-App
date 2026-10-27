@@ -83,3 +83,14 @@
 - Lesson: ไม่ hard-code URL ใน component; ใช้ `VITE_API_BASE_URL` ซึ่งไม่ใช่ secret
 - Tags: react, forms, useEffect, service-layer
 - RAG ready: true
+
+## LJ-008: ฝึกโจทย์กลางภาค — field ใหม่ `temperature`
+
+- Week: 8
+- Topic: type, validation, badge, filter + empty state
+- Problem: ออร์เดอร์ไม่บอกว่าเครื่องดื่มเป็นร้อน เย็น หรือปั่น
+- Decision: เพิ่ม `temperature: 'hot' | 'iced' | 'frappe'` ใน type `Order`, validate ทั้ง `OrderForm` (frontend) และ `validateOrder` ใน server, แสดง badge สีตามแบบใน `OrderList`, เพิ่มตัวกรองตามแบบพร้อม empty state
+- Verification: test case 3 กรณีใน ReasoningTrace ผ่าน
+- Lesson: field ใหม่ต้องแก้ครบทุกชั้น: type → form → validation (สองฝั่ง) → แสดงผล
+- Tags: midterm-practice, typescript, validation
+- RAG ready: true

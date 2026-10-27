@@ -1,4 +1,4 @@
-import type { Drink, Order } from '../types';
+import { temperatureLabel, type Drink, type Order } from '../types';
 
 type OrderListProps = {
   orders: Order[];
@@ -9,7 +9,7 @@ type OrderListProps = {
 
 export function OrderList({ orders, drinks, onChangeQuantity, onDelete }: OrderListProps) {
   if (orders.length === 0) {
-    return <p role="status" className="empty">ยังไม่มีออร์เดอร์</p>;
+    return <p role="status" className="empty">ไม่มีออร์เดอร์ที่ตรงกับตัวกรอง</p>;
   }
 
   return (
@@ -20,7 +20,11 @@ export function OrderList({ orders, drinks, onChangeQuantity, onDelete }: OrderL
         return (
           <li key={order.id} className="order-item">
             <div>
-              <strong>{order.customerName}</strong>: {drink?.nameTh ?? order.menuId} x {order.quantity}
+              <strong>{order.customerName}</strong>: {drink?.nameTh ?? order.menuId}{' '}
+              <span className={`badge badge-${order.temperature}`}>
+                {temperatureLabel[order.temperature] ?? '-'}
+              </span>{' '}
+              x {order.quantity}
               {order.comment && <span className="muted"> ({order.comment})</span>}
               <div className="muted">รวม {total} บาท</div>
             </div>

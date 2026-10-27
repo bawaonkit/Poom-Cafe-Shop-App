@@ -37,6 +37,8 @@ async function readBody(req) {
   return text ? JSON.parse(text) : {};
 }
 
+const TEMPERATURES = ["hot", "iced", "frappe"];
+
 function validateOrder(input, menu, { partial = false } = {}) {
   const errors = {};
   if (!partial || "customerName" in input) {
@@ -49,6 +51,11 @@ function validateOrder(input, menu, { partial = false } = {}) {
   if (!partial || "quantity" in input) {
     const q = input.quantity;
     if (!Number.isInteger(q) || q < 1 || q > 10) errors.quantity = ["จำนวนต้องเป็นจำนวนเต็ม 1–10"];
+  }
+  if (!partial || "temperature" in input) {
+    if (!TEMPERATURES.includes(input.temperature)) {
+      errors.temperature = ["เลือกแบบ hot, iced หรือ frappe"];
+    }
   }
   if ("comment" in input && typeof input.comment !== "string") {
     errors.comment = ["หมายเหตุต้องเป็นข้อความ"];
@@ -78,6 +85,7 @@ async function handleApi(req, res, url) {
         customerName: input.customerName.trim(),
         menuId: input.menuId,
         quantity: input.quantity,
+        temperature: input.temperature,
         comment: (input.comment ?? "").trim(),
         createdAt: now,
         updatedAt: now,
@@ -98,7 +106,7 @@ async function handleApi(req, res, url) {
     if (req.method === "GET") return sendJson(res, 200, orders[index]);
     if (req.method === "PATCH") {
       const input = await readBody(req);
-      const allowed = ["quantity", "comment"];
+      const allowed = ["quantity", "temperature", "comment"];
       const changes = Object.fromEntries(Object.entries(input).filter(([key]) => allowed.includes(key)));
       const errors = validateOrder(changes, menu, { partial: true });
       if (Object.keys(errors).length) return sendProblem(res, 422, "Invalid order", errors);

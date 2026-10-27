@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Drink, NewOrder, Order } from '../types';
+import { temperatureLabel, type Drink, type NewOrder, type Order, type Temperature } from '../types';
 import { ApiError, createOrder, deleteOrder, getOrders, updateOrder } from '../services/orderApi';
 import { OrderForm } from './OrderForm';
 import { OrderList } from './OrderList';
@@ -20,6 +20,10 @@ export function OrderPage({ drinks }: OrderPageProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [status, setStatus] = useState<LoadStatus>('idle');
   const [message, setMessage] = useState('');
+  const [filter, setFilter] = useState<Temperature | 'all'>('all');
+
+  // derived data: กรองจาก orders + filter ทุก render
+  const visibleOrders = filter === 'all' ? orders : orders.filter(order => order.temperature === filter);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,8 +96,26 @@ export function OrderPage({ drinks }: OrderPageProps) {
           </p>
         )}
         {status === 'success' && (
+          <label className="inline-filter">
+            กรองตามแบบ
+            <select value={filter} onChange={event => setFilter(event.target.value as Temperature | 'all')}>
+              <option value="all">ทั้งหมด ({orders.length})</option>
+              {(Object.keys(temperatureLabel) as Temperature[]).map(value => (
+                <option key={value} value={value}>
+                  {temperatureLabel[value]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {status === 'success' && orders.length === 0 && (
+          <p role="status" className="empty">
+            ยังไม่มีออร์เดอร์
+          </p>
+        )}
+        {status === 'success' && orders.length > 0 && (
           <OrderList
-            orders={orders}
+            orders={visibleOrders}
             drinks={drinks}
             onChangeQuantity={handleChangeQuantity}
             onDelete={handleDelete}

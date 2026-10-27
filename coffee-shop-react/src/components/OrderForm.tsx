@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { Drink, NewOrder } from '../types';
+import { temperatureLabel, type Drink, type NewOrder, type Temperature } from '../types';
 import type { FieldErrors } from '../services/orderApi';
 
 type OrderFormProps = {
@@ -7,7 +7,7 @@ type OrderFormProps = {
   onSubmit: (order: NewOrder) => Promise<FieldErrors | null>;
 };
 
-const emptyForm = { customerName: '', menuId: '', quantity: '1', comment: '' };
+const emptyForm = { customerName: '', menuId: '', quantity: '1', temperature: '', comment: '' };
 
 export function validateOrder(values: typeof emptyForm, drinks: Drink[]): FieldErrors {
   const errors: FieldErrors = {};
@@ -17,6 +17,7 @@ export function validateOrder(values: typeof emptyForm, drinks: Drink[]): FieldE
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
     errors.quantity = ['จำนวนต้องเป็นจำนวนเต็ม 1–10'];
   }
+  if (!(values.temperature in temperatureLabel)) errors.temperature = ['กรุณาเลือกแบบ ร้อน/เย็น/ปั่น'];
   return errors;
 }
 
@@ -41,6 +42,7 @@ export function OrderForm({ drinks, onSubmit }: OrderFormProps) {
       customerName: values.customerName.trim(),
       menuId: values.menuId,
       quantity: Number(values.quantity),
+      temperature: values.temperature as Temperature,
       comment: values.comment.trim(),
     });
     setSubmitting(false);
@@ -104,6 +106,23 @@ export function OrderForm({ drinks, onSubmit }: OrderFormProps) {
         />
       </label>
       {fieldError('quantity')}
+
+      <fieldset aria-describedby="temperature-error">
+        <legend>แบบ</legend>
+        {(Object.keys(temperatureLabel) as Temperature[]).map(value => (
+          <label key={value} className="radio">
+            <input
+              type="radio"
+              name="temperature"
+              value={value}
+              checked={values.temperature === value}
+              onChange={event => update('temperature', event.target.value)}
+            />
+            {temperatureLabel[value]}
+          </label>
+        ))}
+      </fieldset>
+      {fieldError('temperature')}
 
       <label>
         หมายเหตุ
