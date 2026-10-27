@@ -22,3 +22,16 @@
 - Lesson: HTML เริ่มจากความหมายของเนื้อหา ไม่ใช่หน้าตา
 - Tags: html, semantic, accessibility
 - RAG ready: true
+
+## LJ-003: Responsive menu ด้วย CSS grid
+
+- Week: 3
+- Topic: CSS, responsive, accessibility
+- Problem: การ์ดเมนูเบียดกันและอ่านยากบนมือถือ
+- Evidence: DevTools ที่ 360px การ์ดต้องเรียงแนวตั้งจึงจะอ่านได้
+- Options: flex, grid, หรือ stack แนวตั้ง
+- Decision: ใช้ CSS grid แบบ mobile-first เริ่ม 1 คอลัมน์ แล้วเพิ่มเป็น 2 คอลัมน์ที่ 720px และ 4 คอลัมน์ที่ 1024px, เพิ่ม `:focus-visible` สีเหลืองให้คนใช้ keyboard เห็นตำแหน่ง
+- Verification: ทดสอบที่ 360px, 768px, 1024px การ์ดไม่ล้นจอ ฟอร์มกรอกได้ ปุ่มกดง่าย
+- Lesson: mobile-first ทำให้ layout ปลอดภัยกว่าเริ่มจาก desktop
+- Tags: css, grid, responsive, focus-visible
+- RAG ready: true

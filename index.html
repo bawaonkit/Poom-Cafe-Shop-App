@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Poom Café — เมนูร้านกาแฟ</title>
+    <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <header>
@@ -20,39 +21,41 @@
     <main>
       <section id="menu" aria-labelledby="menu-heading">
         <h2 id="menu-heading">เมนูเครื่องดื่ม</h2>
+        <div class="menu-grid">
 
         <article class="drink-card">
           <h3>อเมริกาโน่ (Americano)</h3>
           <p><strong>หมวด:</strong> กาแฟ</p>
-          <p><strong>ราคา:</strong> 45 บาท</p>
+          <p class="price"><strong>ราคา:</strong> 45 บาท</p>
           <p>เอสเปรสโซเติมน้ำร้อน รสเข้มแต่ไม่หนัก เหมาะกับคนที่อยากตื่นตัวก่อนเข้าเรียน</p>
         </article>
 
         <article class="drink-card">
           <h3>ลาเต้ (Latte)</h3>
           <p><strong>หมวด:</strong> กาแฟ</p>
-          <p><strong>ราคา:</strong> 55 บาท</p>
+          <p class="price"><strong>ราคา:</strong> 55 บาท</p>
           <p>กาแฟผสมนมสตีมเนื้อนุ่ม ขมน้อย ดื่มง่ายสำหรับคนเริ่มดื่มกาแฟ</p>
         </article>
 
         <article class="drink-card">
           <h3>มอคค่า (Mocha)</h3>
           <p><strong>หมวด:</strong> กาแฟ</p>
-          <p><strong>ราคา:</strong> 60 บาท</p>
+          <p class="price"><strong>ราคา:</strong> 60 บาท</p>
           <p>กาแฟกับช็อกโกแลตและนม หวานกลมกล่อม เหมาะกับช่วงบ่ายที่อยากได้พลังงาน</p>
         </article>
 
         <article class="drink-card">
           <h3>มัทฉะลาเต้ (Matcha Latte)</h3>
           <p><strong>หมวด:</strong> ไม่ใช่กาแฟ</p>
-          <p><strong>ราคา:</strong> 65 บาท</p>
+          <p class="price"><strong>ราคา:</strong> 65 บาท</p>
           <p>ชาเขียวมัทฉะกับนม หอมชาชัด สำหรับคนที่ไม่ดื่มกาแฟ</p>
         </article>
+        </div>
       </section>
 
       <section id="order" aria-labelledby="order-heading">
         <h2 id="order-heading">สั่งเครื่องดื่ม</h2>
-        <form>
+        <form class="order-form">
           <label for="customer-name">ชื่อลูกค้า</label>
           <input id="customer-name" name="customerName" type="text">
 
