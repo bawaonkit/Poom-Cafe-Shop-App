@@ -106,3 +106,41 @@ UI states: `idle → loading → success (มีข้อมูล / empty) | er
 | ข้อมูลถูกต้อง | Poom ลาเต้ เย็น / Mint อเมริกาโน่ ร้อน | badge "เย็น", "ร้อน" | ผ่าน |
 | กรองแล้วไม่เจอ | filter = ปั่น | "ไม่มีออร์เดอร์ที่ตรงกับตัวกรอง" | ผ่าน |
 | ส่งค่าผิดตรงถึง API | `temperature: "warm"` ด้วย curl | 422 `errors.temperature` | ผ่าน |
+
+## Lab 09 — ตารางคำขอ (Express API, port 3001)
+
+| # | Method + path / input | คาดว่า | Status จริง | หลักฐาน |
+|---|---|---|---|---|
+| 1 | `GET /health` | 200 | 200 | `{"status":"ok","service":"poom-cafe-api"}` + `X-Request-Id` |
+| 2 | `GET /not-there` | 404 problem JSON | 404 | `Endpoint not found` |
+| 3 | `GET /api/menu?limit=1&offset=1` | 200, 1 รายการ | 200 | `data[0].name = "Latte"` |
+| 4 | `GET /api/menu?limit=0` | 422 | 422 | `errors.limit` |
+| 5 | `GET /api/menu?limit=1.5` | 422 | 422 | `errors.limit` |
+| 6 | `GET /api/menu?offset=-1` | 422 | 422 | `errors.offset` |
+| 7 | `GET /api/menu/1` | 200 | 200 | Americano |
+| 8 | `GET /api/menu/abc` | 422 | 422 | `errors.id` |
+| 9 | `GET /api/menu/999` | 404 | 404 | `Menu item not found` |
+| 10 | `POST /api/menu` Caramel Macchiato | 201 + Location | 201 | `Location: /api/menu/6` |
+| 11 | ส่ง #10 ซ้ำ (ตัวพิมพ์เล็ก) | 409 | 409 | `Menu item already exists` |
+| 12 | `POST /api/menu` `{"name":"x",...,"isAdmin":true}` | 422 หลายฟิลด์ | 422 | errors: isAdmin, name, nameTh, description, category, price |
+| 13 | `POST /api/menu` body `{` | 400 | 400 | `Invalid JSON` |
+| 14 | `POST /api/menu` body `[1,2]` | 422 | 422 | `errors.body` |
+| 15 | `POST /api/orders` → `PATCH` → `DELETE` | 201 / 200 / 204 | 201 / 200 / 204 | Network panel จากหน้า React |
+| 16 | `DELETE` ออร์เดอร์เดิมซ้ำ | 404 | 404 | `Order not found` |
+
+Request ID จากข้อผิดพลาดหนึ่งกรณี (#11): `ebe26ae8-8269-4cb2-82b7-a7526591d7e5` ตรงกันทั้ง header `X-Request-Id` และ `requestId` ใน body
+
+Log ใน terminal (ไม่มี body):
+
+```text
+POST /api/menu 201 11.9ms
+POST /api/menu 409 1.1ms
+POST /api/menu 422 0.8ms
+POST /api/menu 400 2.2ms
+```
+
+คำตอบ oral defense:
+
+- ID ผิดรูป (`abc`) = client ส่งข้อมูลผิดรูปแบบ → 422; ID ถูกรูปแต่ไม่มี (`999`) = ไม่พบทรัพยากร → 404; ส่วน `/not-there` คือไม่มี route เลย
+- กฎธุรกิจ: ชื่อเมนูซ้ำ (409); การตรวจรูปแบบ: ความยาวชื่อ, หมวด, ราคาเป็นจำนวนเต็ม (422)
+- ถ้าเปลี่ยน store เป็น PostgreSQL: path, method, status code และรูป `{data}` / problem JSON ควรคงเดิม เพื่อให้ React ไม่ต้องแก้

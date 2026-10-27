@@ -94,3 +94,15 @@
 - Lesson: field ใหม่ต้องแก้ครบทุกชั้น: type → form → validation (สองฝั่ง) → แสดงผล
 - Tags: midterm-practice, typescript, validation
 - RAG ready: true
+
+## LJ-009: Express API ของเมนูและออร์เดอร์
+
+- Week: 9
+- Topic: Express, routing, middleware, validation, status codes
+- Problem: เมนูยังอยู่ในไฟล์ฝั่ง frontend เพิ่มเมนูใหม่ไม่ได้ และไม่มีใครตรวจข้อมูลฝั่ง server
+- Evidence: Lab 07 ทำ service layer ไว้แล้ว แต่ข้อมูลเมนูยัง hard-code ใน `drinks.ts`
+- Decision: สร้าง `09-express-coffee-api` มี middleware request ID + log, `GET /api/menu` ตรวจ `limit/offset`, `GET /api/menu/:id` แยก 422 กับ 404, `POST /api/menu` ตรวจฟิลด์ ปฏิเสธฟิลด์แปลก (เช่น `isAdmin`) และชื่อซ้ำ 409, error handler แยก 400 JSON พังกับ 500; ย้ายออร์เดอร์มาไว้ที่ `/api/orders` ตามตัวอย่างหนังสือบทที่ 8; React โหลดเมนูจาก API และอ่าน `body.data`; เปลี่ยน `Drink.id` เป็น number ให้ตรงกับ API
+- Verification: ตารางคำขอ 16 กรณีใน ReasoningTrace, `npm test` ผ่าน 6/6, หน้า React เพิ่มเมนูแล้วสั่งเมนูใหม่ได้
+- Lesson: backend ต้องตรวจซ้ำแม้ frontend ตรวจแล้ว เพราะ request มาจาก curl ได้; ชื่อซ้ำเป็นกฎธุรกิจที่ตรวจได้ที่ server เท่านั้น
+- Tags: express, rest-api, validation, problem-json
+- RAG ready: true

@@ -1,4 +1,4 @@
-# Poom Café — React + Vite (Lab 06–07)
+# Poom Café — React + Vite (Lab 06–09)
 
 ```bash
 npm install
@@ -6,13 +6,15 @@ npm run dev      # http://localhost:5173
 npm run build    # ตรวจ TypeScript + สร้าง dist/
 ```
 
-ส่วนสั่งเครื่องดื่มเรียก API ผ่าน Vite proxy (`vite.config.ts`) ให้เปิด API server ใน terminal อีกหน้าก่อน:
+ตั้งแต่ Lab 09 หน้าเว็บโหลดเมนูและออร์เดอร์จาก Express API ผ่าน Vite proxy (`vite.config.ts`)
+ให้เปิด API ใน terminal อีกหน้าก่อน:
 
 ```bash
-cd ../05-api-async-crud && npm start   # port 3000
+cd ../09-express-coffee-api && npm run dev   # port 3001
 ```
 
+(ใน Lab 07 proxy ชี้ไปที่ `05-api-async-crud` port 3000 ดูได้จาก commit ของ Lab 07)
+
 - `src/types.ts` — type `Drink`, `Order`
-- `src/data/drinks.ts` — ข้อมูลเมนูตั้งต้น
-- `src/components/` — `MenuPage`, `DrinkFilters`, `DrinkList`, `DrinkCard`, `OrderPage`, `OrderForm`, `OrderList`
-- `src/services/orderApi.ts` — service layer เรียก API
+- `src/components/` — `MenuPage`, `DrinkFilters`, `DrinkList`, `DrinkCard`, `OrderPage`, `OrderForm`, `OrderList`, `AddDrinkForm`
+- `src/services/` — `http.ts` (requestJson + ApiError), `menuApi.ts`, `orderApi.ts`

@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // ระหว่างพัฒนา ส่ง /api ต่อไปยัง API server ของ Lab 05 (port 3000)
-    proxy: { '/api': 'http://127.0.0.1:3000' },
+    // Lab 09: ระหว่างพัฒนา ส่ง /api ต่อไปยัง Express API (port 3001)
+    proxy: { '/api': 'http://localhost:3001' },
   },
 })

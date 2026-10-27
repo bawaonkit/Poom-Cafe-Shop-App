@@ -1,8 +1,49 @@
-import { drinks } from './data/drinks';
+import { useEffect, useState } from 'react';
+import type { Drink, NewDrink } from './types';
+import { ApiError } from './services/http';
+import { createMenuItem, getMenu } from './services/menuApi';
 import { MenuPage } from './components/MenuPage';
 import { OrderPage } from './components/OrderPage';
+import { AddDrinkForm } from './components/AddDrinkForm';
+
+type LoadStatus = 'loading' | 'success' | 'error';
 
 function App() {
+  // App เป็นเจ้าของรายการเมนู เพราะทั้ง MenuPage, OrderPage และ AddDrinkForm ใช้ข้อมูลชุดเดียวกัน
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [status, setStatus] = useState<LoadStatus>('loading');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getMenu(controller.signal)
+      .then(data => {
+        setDrinks(data);
+        setStatus('success');
+      })
+      .catch(error => {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        setStatus('error');
+      });
+    return () => controller.abort();
+  }, []);
+
+  async function handleAddDrink(input: NewDrink) {
+    try {
+      const created = await createMenuItem(input);
+      setDrinks(current => [...current, created]);
+      setMessage(`เพิ่ม ${created.nameTh} ในเมนูแล้ว (201)`);
+      return null;
+    } catch (error) {
+      if (error instanceof ApiError && error.status < 500) {
+        setMessage(`${error.message} (HTTP ${error.status}, requestId ${error.requestId ?? '-'})`);
+        return error.fieldErrors;
+      }
+      setMessage('เชื่อมต่อ API ไม่ได้ ตรวจว่าเปิด Express server แล้วหรือยัง');
+      return {};
+    }
+  }
+
   return (
     <>
       <header className="site-header">
@@ -11,11 +52,29 @@ function App() {
         <nav aria-label="เมนูหลัก">
           <a href="#menu-heading">เมนู</a>
           <a href="#order-heading">สั่งเครื่องดื่ม</a>
+          <a href="#add-drink-heading">เพิ่มเมนู</a>
         </nav>
       </header>
       <main>
-        <MenuPage drinks={drinks} />
-        <OrderPage drinks={drinks} />
+        {status === 'loading' && <p role="status">กำลังโหลดเมนู…</p>}
+        {status === 'error' && (
+          <p role="alert" className="error">
+            โหลดเมนูไม่สำเร็จ ตรวจว่าเปิด Express API (port 3001) แล้วหรือยัง
+          </p>
+        )}
+        {status === 'success' && (
+          <>
+            <MenuPage drinks={drinks} />
+            <OrderPage drinks={drinks} />
+            <section aria-labelledby="add-drink-heading" className="add-drink">
+              <h2 id="add-drink-heading">เพิ่มเมนูใหม่ (POST /api/menu)</h2>
+              <AddDrinkForm onSubmit={handleAddDrink} />
+              <p role="status" className="muted">
+                {message}
+              </p>
+            </section>
+          </>
+        )}
       </main>
     </>
   );

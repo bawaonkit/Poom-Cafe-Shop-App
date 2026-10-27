@@ -1,13 +1,16 @@
 export type DrinkCategory = 'coffee' | 'non-coffee';
 
+// Lab 09: id มาจาก Express API เป็น number จึงเปลี่ยน type ให้ตรงกับ API แทนการแปลงเป็น string
 export type Drink = {
-  id: string;
+  id: number;
   name: string;
   nameTh: string;
   category: DrinkCategory;
   price: number;
   description: string;
 };
+
+export type NewDrink = Omit<Drink, 'id'>;
 
 export type Temperature = 'hot' | 'iced' | 'frappe';
 
@@ -18,9 +21,9 @@ export const temperatureLabel: Record<Temperature, string> = {
 };
 
 export type Order = {
-  id: string;
+  id: number;
   customerName: string;
-  menuId: string;
+  menuId: number;
   quantity: number;
   temperature: Temperature;
   comment: string;

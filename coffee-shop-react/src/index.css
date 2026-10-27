@@ -291,3 +291,7 @@ legend {
   background: #e7e0f7;
   color: #4a2c86;
 }
+
+.add-drink {
+  max-width: 32rem;
+}
