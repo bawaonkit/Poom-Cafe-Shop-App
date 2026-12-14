@@ -57,6 +57,7 @@
 - Decision: ทำ `requestJson()` กลางที่ตรวจ `response.ok` ทุกครั้งและ throw Error พร้อม status/body; อ่าน body ด้วย `text()` ก่อนเพื่อรองรับ `204 No Content`
 - Verification: curl ได้ 200 / 201 + Location / 200 / 204 / 404 (ลบซ้ำ) / 422 / 400 ครบ และหน้าเว็บมี loading, success, empty, error
 - Lesson: network failure กับ HTTP error ต่างกัน ต้องแยกให้ผู้ใช้เห็นข้อความที่ถูก
+- Note: โค้ด Lab 05 ทำแยกไว้อีกโปรเจกต์ ไม่ได้อยู่ใน repo นี้
 - Tags: promise, fetch, crud, http-status
 - RAG ready: true
 
@@ -77,7 +78,7 @@
 - Week: 7
 - Topic: controlled form, useEffect, cleanup, API service layer
 - Problem: ถ้าเขียน `fetch` ใน component ตรง ๆ ทุกที่ จะเปลี่ยน backend ยากและ error handling ซ้ำซ้อน
-- Evidence: Lab 05 ต้องเขียน `requestJson()` กลางเพื่อจัดการ `response.ok` และ `204`
+- Evidence: Lab 05 (โปรเจกต์แยก) ต้องเขียน `requestJson()` กลางเพื่อจัดการ `response.ok` และ `204`
 - Decision: ย้ายการเรียก API ไป `src/services/orderApi.ts` (getOrders/createOrder/updateOrder/deleteOrder + `ApiError`), ให้ `OrderForm` เป็น controlled form ที่ validate ก่อนส่ง, `OrderPage` โหลดข้อมูลใน `useEffect` พร้อม `AbortController` cleanup, อัปเดต state หลัง API สำเร็จเท่านั้น
 - Verification: Network ได้ GET 200, POST 201, PATCH 200, DELETE 204; ปิด API server แล้วหน้าเว็บแสดง error; ส่ง error แล้วค่าที่กรอกยังอยู่
 - Lesson: ไม่ hard-code URL ใน component; ใช้ `VITE_API_BASE_URL` ซึ่งไม่ใช่ secret
@@ -101,8 +102,9 @@
 - Topic: Express, routing, middleware, validation, status codes
 - Problem: เมนูยังอยู่ในไฟล์ฝั่ง frontend เพิ่มเมนูใหม่ไม่ได้ และไม่มีใครตรวจข้อมูลฝั่ง server
 - Evidence: Lab 07 ทำ service layer ไว้แล้ว แต่ข้อมูลเมนูยัง hard-code ใน `drinks.ts`
-- Decision: สร้าง `09-express-coffee-api` มี middleware request ID + log, `GET /api/menu` ตรวจ `limit/offset`, `GET /api/menu/:id` แยก 422 กับ 404, `POST /api/menu` ตรวจฟิลด์ ปฏิเสธฟิลด์แปลก (เช่น `isAdmin`) และชื่อซ้ำ 409, error handler แยก 400 JSON พังกับ 500; ย้ายออร์เดอร์มาไว้ที่ `/api/orders` ตามตัวอย่างหนังสือบทที่ 8; React โหลดเมนูจาก API และอ่าน `body.data`; เปลี่ยน `Drink.id` เป็น number ให้ตรงกับ API
+- Decision: สร้าง Express API ของ Lab 09 (ทำแยกไว้อีกโปรเจกต์ ไม่ได้อยู่ใน repo นี้) มี middleware request ID + log, `GET /api/menu` ตรวจ `limit/offset`, `GET /api/menu/:id` แยก 422 กับ 404, `POST /api/menu` ตรวจฟิลด์ ปฏิเสธฟิลด์แปลก (เช่น `isAdmin`) และชื่อซ้ำ 409, error handler แยก 400 JSON พังกับ 500; ย้ายออร์เดอร์มาไว้ที่ `/api/orders` ตามตัวอย่างหนังสือบทที่ 8; React โหลดเมนูจาก API และอ่าน `body.data`; เปลี่ยน `Drink.id` เป็น number ให้ตรงกับ API
 - Verification: ตารางคำขอ 16 กรณีใน ReasoningTrace, `npm test` ผ่าน 6/6, หน้า React เพิ่มเมนูแล้วสั่งเมนูใหม่ได้
+- Note: repo นี้ใช้ API ของ Lab 10 (`10-mongodb-coffee-api`) แทน
 - Lesson: backend ต้องตรวจซ้ำแม้ frontend ตรวจแล้ว เพราะ request มาจาก curl ได้; ชื่อซ้ำเป็นกฎธุรกิจที่ตรวจได้ที่ server เท่านั้น
 - Tags: express, rest-api, validation, problem-json
 - RAG ready: true
@@ -113,7 +115,7 @@
 - Topic: MongoDB, Mongoose, ObjectId, seed, reference vs embed
 - Problem: Lab 09 เก็บใน array ปิด server แล้วออร์เดอร์หาย และยอดเงินคิดจากราคาเมนูปัจจุบัน
 - Evidence: ER ร้านหนังสือแยก ORDER_ITEM ที่เก็บราคาตอนซื้อ; demo ของ Mali ยอด 32 บาททั้งที่ราคาปัจจุบันขึ้นแล้ว
-- Decision: สร้าง `10-mongodb-coffee-api` แยกจาก 09, ใช้ `MenuItem` + `Order` (เก็บ `unitPrice` ตอนสั่ง), unique index กันชื่อเมนูซ้ำ, store layer แยกจาก routes เพื่อให้ test ใส่ store ปลอมได้
+- Decision: สร้าง `10-mongodb-coffee-api` แยกจากโปรเจกต์ Lab 09, ใช้ `MenuItem` + `Order` (เก็บ `unitPrice` ตอนสั่ง), unique index กันชื่อเมนูซ้ำ, store layer แยกจาก routes เพื่อให้ test ใส่ store ปลอมได้
 - Verification: ตาราง 17 คำขอ, ปิดเปิด API แล้วออร์เดอร์ยังอยู่, unit test 7/7, integration test ยืนยันว่าขึ้นราคาแล้วยอดเก่าไม่เปลี่ยน
 - Lesson: id เปลี่ยนจากเลขเป็น ObjectId แต่ HTTP contract เดิมทำให้ React แก้น้อยมาก
 - Tags: mongodb, persistence, er, data-model

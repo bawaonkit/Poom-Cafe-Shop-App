@@ -39,6 +39,8 @@
 
 ## Lab 05 — Async + CRUD evidence
 
+> โค้ดของ Lab 05 ทำแยกไว้อีกโปรเจกต์ ไม่ได้อยู่ใน repo นี้ (repo นี้เก็บแค่ตัวแอป) ส่วนนี้เป็นบันทึกผลการทดลองตอนทำ Lab 05
+
 หนังสือใช้ NPS API แต่งานร้านกาแฟใช้ `/api/menu` เป็น read-only resource แทน จึงไม่มี API key และไม่ต้องใช้ `.env`
 
 Prediction ของ async trace: `1 → 2 → 3 → 4 → 5 → 6` (เพิ่ม `queueMicrotask` เป็นข้อ 4 จึงมาก่อน timer)
@@ -125,7 +127,7 @@ array ──map เป็น──> list ──ต้องมี──> stable 
 
 ## Lab 07 — API contract ที่ React คาดหวัง
 
-ระหว่างพัฒนา Vite proxy ส่ง `/api/*` ไปที่ Lab 05 server (`http://127.0.0.1:3000`) จึงไม่ติด CORS
+ระหว่างพัฒนา Vite proxy ส่ง `/api/*` ไปที่ server ของ Lab 05 (`http://127.0.0.1:3000` ซึ่งทำแยกไว้อีกโปรเจกต์) จึงไม่ติด CORS; ตั้งแต่ Lab 10 proxy ชี้ไปที่ `10-mongodb-coffee-api` (port 3001)
 
 | Function | Request | Success shape | Error shape |
 |---|---|---|---|
@@ -143,7 +145,7 @@ UI states: `idle → loading → success (มีข้อมูล / empty) | er
 ภาพก่อน: [lab08-before.png](screenshots/lab08-before.png) (ยังไม่มีแบบร้อน/เย็น/ปั่น) · ภาพหลัง: [lab08-orders.png](screenshots/lab08-orders.png) (มี badge และตัวกรอง)
 
 - field ใหม่อยู่ใน type `Order` และ `NewOrder` (`coffee-shop-react/src/types.ts`)
-- validation อยู่ใน `validateOrder()` ของ `OrderForm.tsx` และ `validateOrder()` ใน `05-api-async-crud/server.mjs`
+- validation อยู่ใน `validateOrder()` ของ `OrderForm.tsx` และ `validateOrder()` ฝั่ง server ของ Lab 05 (อยู่ในโปรเจกต์แยก); ใน repo นี้ server ตรวจ `temperature` ที่ `10-mongodb-coffee-api/src/app.js`
 - filter อยู่ใน `OrderPage.tsx` เป็น derived data `visibleOrders`
 
 | Case | Input | Expected | ผลจริง |
@@ -154,6 +156,8 @@ UI states: `idle → loading → success (มีข้อมูล / empty) | er
 | ส่งค่าผิดตรงถึง API | `temperature: "warm"` ด้วย curl | 422 `errors.temperature` | ผ่าน |
 
 ## Lab 09 — ตารางคำขอ (Express API, port 3001)
+
+> โค้ดของ Lab 09 ทำแยกไว้อีกโปรเจกต์ ไม่ได้อยู่ใน repo นี้ (repo นี้เก็บแค่ตัวแอป) ส่วนนี้เป็นบันทึกผลการทดสอบตอนทำ Lab 09
 
 ภาพหน้า React ที่ต่อ API: [lab09-react.png](screenshots/lab09-react.png)
 
@@ -195,7 +199,7 @@ POST /api/menu 400 2.2ms
 
 ## Lab 10 — MongoDB (10-mongodb-coffee-api, port 3001)
 
-คัดลอกแนวคิดจาก Lab 09 แล้วเปลี่ยนที่เก็บจาก array เป็น MongoDB ผ่าน Mongoose (`MenuItem`, `Order`) ทดสอบกับ MongoDB ใน Docker (`npm run db:up`); ถ้าใช้ Atlas แค่เปลี่ยน `MONGODB_URI` ใน `.env`
+คัดลอกแนวคิดจาก Lab 09 (โปรเจกต์แยก) แล้วเปลี่ยนที่เก็บจาก array เป็น MongoDB ผ่าน Mongoose (`MenuItem`, `Order`) ทดสอบกับ MongoDB ใน Docker (`npm run db:up`); ถ้าใช้ Atlas แค่เปลี่ยน `MONGODB_URI` ใน `.env`
 
 อ่าน ER ร้านหนังสือแล้วเอามาใช้กับร้านกาแฟ:
 
