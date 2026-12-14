@@ -292,3 +292,20 @@ CI (`.github/workflows/ci.yml`): ทุก push/PR GitHub Actions เปิด M
 Git workflow `issue -> branch -> commit -> pull request -> review -> merge`: repo นี้เคยใช้แล้วใน PR #1 (`add-coffee-shop-app`) ร่าง issue/PR ของ Lab 12 อยู่ใน [github-issue-pr.md](github-issue-pr.md)
 
 Commit message: ขึ้นต้นด้วย Lab ที่ทำ และแยก commit ทีละ Lab (`git log --oneline`) ไม่ใช่ "fix" เฉย ๆ ที่อ่านแล้วไม่รู้ว่าแก้อะไร
+
+## Lab 13 — Docker Compose และ deployment rehearsal
+
+ไฟล์: `infra/docker-compose.yml` (db + api + web), `infra/DEPLOYMENT.md`, `infra/rollback.md`, `.env.example`, `10-mongodb-coffee-api/Dockerfile`, `coffee-shop-react/Dockerfile` + `nginx.conf`
+
+| ตรวจ | ผล |
+|---|---|
+| `up -d --build --wait` | db / api / web healthy |
+| `curl :8080/health` | 200 (ผ่าน nginx → api) |
+| seed ในกล่อง api | `Menu items: 5` |
+| สั่งออร์เดอร์ผ่าน `:8080/api/orders` | 201 และเห็นบนหน้าเว็บ ([ภาพ](screenshots/lab13-docker-web.png)) |
+| `down` แล้ว `up` ใหม่ | ออร์เดอร์ยังอยู่ (volume `poom_cafe_data`) |
+| secret ใน Git / image | ไม่มี: `.env` อยู่ใน `.gitignore` และ `.dockerignore` |
+
+จุดที่ต้องคิด: Express ฟังที่ `127.0.0.1` ซึ่งในกล่องหมายถึงกล่องตัวเอง กล่อง web จึงเรียกไม่ถึง → ใช้ env `HOST=0.0.0.0` เฉพาะใน compose (บนเครื่องยังเป็น `127.0.0.1`) และในกล่องเรียก DB ด้วยชื่อ service `db` ไม่ใช่ `127.0.0.1`
+
+Container แก้ "เครื่องฉันรันได้": ทุกเครื่องได้ Node 22, MongoDB 7, nginx และ dependency รุ่นเดียวกัน ใช้คำสั่งเดียวเปิดทั้งร้าน
