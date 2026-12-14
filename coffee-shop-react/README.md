@@ -1,4 +1,4 @@
-# Poom Café — React + Vite (Lab 06–09)
+# Poom Café — React + Vite (Lab 06–10)
 
 ```bash
 npm install
@@ -14,5 +14,5 @@ cd ../10-mongodb-coffee-api && npm run dev   # port 3001
 ```
 
 - `src/types.ts` — type `Drink`, `Order`
-- `src/components/` — `MenuPage`, `DrinkFilters`, `DrinkList`, `DrinkCard`, `OrderPage`, `OrderForm`, `OrderList`, `AddDrinkForm`
+- `src/components/` — `MenuPage`, `DrinkFilters`, `DrinkList`, `DrinkCard`, `OrderPage`, `OrderForm`, `OrderList`, `AddDrinkForm`, `StaffBar` (ปุ่ม/ช่องใส่ PIN พนักงาน)
 - `src/services/` — `http.ts` (requestJson + ApiError), `menuApi.ts`, `orderApi.ts`
