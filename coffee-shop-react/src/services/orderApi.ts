@@ -15,13 +15,13 @@ export async function createOrder(input: NewOrder): Promise<Order> {
   return body.data;
 }
 
-export async function updateOrder(id: number, changes: OrderChanges): Promise<Order> {
+export async function updateOrder(id: string, changes: OrderChanges): Promise<Order> {
   const body = await requestJson<{ data: Order }>(`/api/orders/${id}`, jsonBody('PATCH', changes));
   return body.data;
 }
 
 // DELETE ตอบ 204 ไม่มี body จึงไม่ parse JSON และคืน void
-export async function deleteOrder(id: number): Promise<void> {
+export async function deleteOrder(id: string): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/api/orders/${id}`, { method: 'DELETE' });
   if (!response.ok) throw new ApiError(response.status, null, `HTTP ${response.status}`);
 }

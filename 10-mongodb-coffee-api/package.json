@@ -1,0 +1,22 @@
+{
+  "name": "poom-cafe-mongodb-api",
+  "version": "1.0.0",
+  "description": "Lab 10 — Express API ของ Poom Café เก็บข้อมูลใน MongoDB",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/server.js",
+    "start": "node --env-file=.env src/server.js",
+    "seed": "node --env-file=.env scripts/seed.js",
+    "db:check": "node --env-file=.env scripts/check-db.js",
+    "db:up": "docker compose up -d --wait --wait-timeout 120 db",
+    "db:stop": "docker compose stop db",
+    "test": "node --test test/app.test.js test/model.test.js",
+    "test:integration": "node --test test/database.test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^8.24.8"
+  }
+}

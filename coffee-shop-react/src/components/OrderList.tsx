@@ -16,7 +16,8 @@ export function OrderList({ orders, drinks, onChangeQuantity, onDelete }: OrderL
     <ul className="order-list">
       {orders.map(order => {
         const drink = drinks.find(item => item.id === order.menuId);
-        const total = drink ? drink.price * order.quantity : 0;
+        // ใช้ราคาตอนสั่ง ไม่ใช่ราคาเมนูปัจจุบัน
+        const total = order.unitPrice * order.quantity;
         return (
           <li key={order.id} className="order-item">
             <div>

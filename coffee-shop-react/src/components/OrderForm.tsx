@@ -12,7 +12,7 @@ const emptyForm = { customerName: '', menuId: '', quantity: '1', temperature: ''
 export function validateOrder(values: typeof emptyForm, drinks: Drink[]): FieldErrors {
   const errors: FieldErrors = {};
   if (values.customerName.trim().length < 2) errors.customerName = ['กรอกชื่ออย่างน้อย 2 ตัวอักษร'];
-  if (!drinks.some(drink => String(drink.id) === values.menuId)) errors.menuId = ['กรุณาเลือกเครื่องดื่ม'];
+  if (!drinks.some(drink => drink.id === values.menuId)) errors.menuId = ['กรุณาเลือกเครื่องดื่ม'];
   const quantity = Number(values.quantity);
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
     errors.quantity = ['จำนวนต้องเป็นจำนวนเต็ม 1–10'];
@@ -40,7 +40,7 @@ export function OrderForm({ drinks, onSubmit }: OrderFormProps) {
     setSubmitting(true);
     const serverErrors = await onSubmit({
       customerName: values.customerName.trim(),
-      menuId: Number(values.menuId),
+      menuId: values.menuId,
       quantity: Number(values.quantity),
       temperature: values.temperature as Temperature,
       comment: values.comment.trim(),

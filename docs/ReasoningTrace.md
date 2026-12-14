@@ -192,3 +192,43 @@ POST /api/menu 400 2.2ms
 - ID ผิดรูป (`abc`) = client ส่งข้อมูลผิดรูปแบบ → 422; ID ถูกรูปแต่ไม่มี (`999`) = ไม่พบทรัพยากร → 404; ส่วน `/not-there` คือไม่มี route เลย
 - กฎธุรกิจ: ชื่อเมนูซ้ำ (409); การตรวจรูปแบบ: ความยาวชื่อ, หมวด, ราคาเป็นจำนวนเต็ม (422)
 - ถ้าเปลี่ยน store เป็น PostgreSQL: path, method, status code และรูป `{data}` / problem JSON ควรคงเดิม เพื่อให้ React ไม่ต้องแก้
+
+## Lab 10 — MongoDB (10-mongodb-coffee-api, port 3001)
+
+คัดลอกแนวคิดจาก Lab 09 แล้วเปลี่ยนที่เก็บจาก array เป็น MongoDB ผ่าน Mongoose (`MenuItem`, `Order`) ทดสอบกับ MongoDB ใน Docker (`npm run db:up`); ถ้าใช้ Atlas แค่เปลี่ยน `MONGODB_URI` ใน `.env`
+
+อ่าน ER ร้านหนังสือแล้วเอามาใช้กับร้านกาแฟ:
+
+| ข้อมูล | เลือก | เหตุผล |
+|---|---|---|
+| `orders.menuId` | reference (ObjectId ของเมนู) | เมนูใช้ร่วมกันหลายออร์เดอร์ |
+| `orders.unitPrice` | คัดลอกราคาตอนสั่งเก็บไว้ | เหมือน ORDER_ITEM ใน ER: ร้านขึ้นราคาลาเต้ 55 → 60 ออร์เดอร์เก่าต้องยังเป็น 55 (Lab 09 คำนวณจากราคาปัจจุบัน จึงผิดหลักนี้ แก้แล้ว) |
+| `menuitems.nameKey` | unique index | ชื่อซ้ำ (ไม่สนตัวพิมพ์) → MongoDB ปฏิเสธ → 409 |
+
+- `npm run db:check` → `Database ping: OK`
+- `npm run seed` สองรอบ → `Menu items: 5` ทั้งสองรอบ (upsert ไม่เพิ่มซ้ำ)
+- `npm test` → pass 7/7 (store ปลอม ไม่ต้องมี DB) · `npm run test:integration` → pass 1/1 (DB จริง ฐานชั่วคราว)
+
+| # | คำขอ | คาดว่า | ได้จริง | หลักฐาน |
+|---|---|---|---|---|
+| 1 | `GET /health` | 200 | 200 | `poom-cafe-api` |
+| 2 | `GET /api/menu?limit=1&offset=1` | 200 | 200 | Latte, `pagination.total` |
+| 3 | `GET /api/menu?limit=0` | 422 | 422 | `errors.limit` |
+| 4 | `GET /api/menu/<ObjectId ลาเต้>` | 200 | 200 | Latte |
+| 5 | `GET /api/menu/1` | 422 | 422 | id ต้องเป็น ObjectId 24 ตัว (Lab 09 ใช้ 1 ได้ แต่ตอนนี้ผิดรูป) |
+| 6 | `GET /api/menu/000000000000000000000999` | 404 | 404 | `Menu item not found` |
+| 7 | `POST /api/menu` Caramel Macchiato | 201 + Location | 201 | `Location: /api/menu/<ObjectId>` |
+| 8 | POST ชื่อเดิมตัวพิมพ์เล็ก | 409 | 409 | unique index `nameKey` |
+| 9 | POST `{"name":"x","isAdmin":true}` | 422 | 422 | `errors.isAdmin` ฯลฯ |
+| 10 | POST body `{` | 400 | 400 | `Invalid JSON` |
+| 11 | `POST /api/orders` ลาเต้ 2 แก้ว | 201 | 201 | `unitPrice: 55` |
+| 12 | POST ออร์เดอร์ข้อมูลผิด 4 ช่อง | 422 | 422 | errors 4 ช่อง |
+| 13 | `PATCH` quantity 3 | 200 | 200 | quantity 3 |
+| 14 | **ปิด API แล้วเปิดใหม่** → `GET /api/orders` | ยังอยู่ | ยังอยู่ | ออร์เดอร์เดิม quantity 3 |
+| 15 | `DELETE` | 204 | 204 | ไม่มี body |
+| 16 | `DELETE` ซ้ำ | 404 | 404 | `Order not found` |
+| 17 | `GET /nope` | 404 | 404 | `Endpoint not found` |
+
+React: เปลี่ยน `id` / `menuId` จาก `number` เป็น `string` (ObjectId) และคิดยอดจาก `order.unitPrice` สั่ง Mint ลาเต้ร้อน 2 แก้วจากฟอร์ม → "รวม 110 บาท" และเห็นใน `GET /api/orders` ([ภาพ](screenshots/lab10-react-mongodb.png)); `npm run build` ผ่าน
+
+สิ่งที่คงเดิมจาก Lab 09: path, method, status code, รูป `{data}` และ problem JSON + `X-Request-Id` หน้า React จึงแก้แค่ type ของ id

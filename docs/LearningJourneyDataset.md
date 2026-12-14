@@ -106,3 +106,16 @@
 - Lesson: backend ต้องตรวจซ้ำแม้ frontend ตรวจแล้ว เพราะ request มาจาก curl ได้; ชื่อซ้ำเป็นกฎธุรกิจที่ตรวจได้ที่ server เท่านั้น
 - Tags: express, rest-api, validation, problem-json
 - RAG ready: true
+
+## LJ-010: เก็บเมนูและออร์เดอร์ลง MongoDB
+
+- Week: 10
+- Topic: MongoDB, Mongoose, ObjectId, seed, reference vs embed
+- Problem: Lab 09 เก็บใน array ปิด server แล้วออร์เดอร์หาย และยอดเงินคิดจากราคาเมนูปัจจุบัน
+- Evidence: ER ร้านหนังสือแยก ORDER_ITEM ที่เก็บราคาตอนซื้อ; demo ของ Mali ยอด 32 บาททั้งที่ราคาปัจจุบันขึ้นแล้ว
+- Decision: สร้าง `10-mongodb-coffee-api` แยกจาก 09, ใช้ `MenuItem` + `Order` (เก็บ `unitPrice` ตอนสั่ง), unique index กันชื่อเมนูซ้ำ, store layer แยกจาก routes เพื่อให้ test ใส่ store ปลอมได้
+- Verification: ตาราง 17 คำขอ, ปิดเปิด API แล้วออร์เดอร์ยังอยู่, unit test 7/7, integration test ยืนยันว่าขึ้นราคาแล้วยอดเก่าไม่เปลี่ยน
+- Lesson: id เปลี่ยนจากเลขเป็น ObjectId แต่ HTTP contract เดิมทำให้ React แก้น้อยมาก
+- Tags: mongodb, persistence, er, data-model
+- RAG ready: true
+

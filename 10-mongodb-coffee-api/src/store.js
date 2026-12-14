@@ -1,0 +1,48 @@
+import { MenuItem } from './models/MenuItem.js';
+import { Order } from './models/Order.js';
+
+// ส่งออกเฉพาะ field ที่ React ใช้ ไม่ส่ง _id, __v, nameKey ออกไป
+export const toApiMenuItem = doc => ({
+  id: String(doc._id), name: doc.name, nameTh: doc.nameTh,
+  category: doc.category, price: doc.price, description: doc.description,
+});
+export const toApiOrder = doc => ({
+  id: String(doc._id), customerName: doc.customerName, menuId: String(doc.menuId),
+  unitPrice: doc.unitPrice, quantity: doc.quantity, temperature: doc.temperature,
+  comment: doc.comment, createdAt: doc.createdAt.toISOString(), updatedAt: doc.updatedAt.toISOString(),
+});
+
+// store = ชั้นเดียวที่คุยกับ MongoDB; app.js ไม่รู้จัก Mongoose (test จึงใส่ store ปลอมได้)
+export function createStore() {
+  return {
+    async listMenu({ limit, offset }) {
+      const [docs, total] = await Promise.all([
+        MenuItem.find().sort({ _id: 1 }).skip(offset).limit(limit),
+        MenuItem.countDocuments(),
+      ]);
+      return { items: docs.map(toApiMenuItem), total };
+    },
+    async findMenu(id) {
+      const doc = await MenuItem.findById(id);
+      return doc ? toApiMenuItem(doc) : null;
+    },
+    async insertMenu(input) {
+      const doc = await MenuItem.create({ ...input, nameKey: input.name.toLowerCase() });
+      return toApiMenuItem(doc);
+    },
+    async listOrders() {
+      const docs = await Order.find().sort({ createdAt: 1 });
+      return docs.map(toApiOrder);
+    },
+    async insertOrder(input) {
+      return toApiOrder(await Order.create(input));
+    },
+    async updateOrder(id, changes) {
+      const doc = await Order.findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true });
+      return doc ? toApiOrder(doc) : null;
+    },
+    async removeOrder(id) {
+      return (await Order.findByIdAndDelete(id)) !== null;
+    },
+  };
+}

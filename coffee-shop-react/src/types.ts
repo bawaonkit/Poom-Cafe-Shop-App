@@ -1,8 +1,8 @@
 export type DrinkCategory = 'coffee' | 'non-coffee';
 
-// Lab 09: id มาจาก Express API เป็น number จึงเปลี่ยน type ให้ตรงกับ API แทนการแปลงเป็น string
+// Lab 10: id มาจาก MongoDB เป็น ObjectId (ข้อความ 24 ตัวอักษร) จึงเปลี่ยนจาก number เป็น string
 export type Drink = {
-  id: number;
+  id: string;
   name: string;
   nameTh: string;
   category: DrinkCategory;
@@ -21,9 +21,11 @@ export const temperatureLabel: Record<Temperature, string> = {
 };
 
 export type Order = {
-  id: number;
+  id: string;
   customerName: string;
-  menuId: number;
+  menuId: string;
+  // Lab 10: ราคาต่อแก้วตอนสั่ง (API คัดลอกเก็บไว้) ร้านขึ้นราคาทีหลังยอดเก่าไม่เปลี่ยน
+  unitPrice: number;
   quantity: number;
   temperature: Temperature;
   comment: string;
