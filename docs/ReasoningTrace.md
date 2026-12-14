@@ -16,6 +16,8 @@
 
 ## Lab 03 — ตรวจ responsive
 
+ภาพหลักฐาน: [mobile](screenshots/lab01-04-mobile.png) · [desktop](screenshots/lab01-04-desktop.png)
+
 | ขนาดจอ | ผลที่ตรวจ |
 |---|---|
 | 360px | การ์ด 1 คอลัมน์ ฟอร์มเต็มความกว้าง ไม่มี horizontal scroll |
@@ -79,6 +81,48 @@ App
 
 ปุ่ม "ล้างคำค้น" เรียก `onQueryChange('')` จุดเดียว แล้วเห็นครบ 5 เมนู
 
+### Snapshot experiment (§5.6)
+
+เริ่มจาก `count = 0` ทุกรอบ กดปุ่มหนึ่งครั้ง
+
+| โค้ดใน handler เดียว | ทำนาย | ผลจริง | เหตุผล |
+|---|---|---|---|
+| `setCount(count + 1)` สองครั้ง | 1 | 1 | ทั้งสองบรรทัดอ่าน snapshot `count = 0` เดียวกัน จึงขอ "ให้เป็น 1" สองครั้ง |
+| `setCount(c => c + 1)` สองครั้ง | 2 | 2 | updater ต่อคิวกัน: 0 → 1 → 2 แต่ละตัวรับค่าที่รออัปเดตจากตัวก่อน |
+
+เทียบร้านกาแฟ: แบบแรกเหมือนพนักงานสองคนดูกระดานเดียวกันที่เขียนว่า "0 แก้ว" แล้วต่างคนต่างเขียนทับว่า "1 แก้ว" แบบที่สองเหมือนส่งใบต่อกันว่า "บวกเพิ่มอีก 1 จากที่เห็นล่าสุด"
+
+### Key experiment (§5.8)
+
+| key | ขั้นตอน | ผล |
+|---|---|---|
+| `drink.id` | เปิดรายละเอียดอเมริกาโน่ แล้วกด "เรียงกลับด้าน" | รายละเอียดยังเปิดอยู่ที่อเมริกาโน่ซึ่งย้ายไปท้ายรายการ |
+| index (ทดลองชั่วคราว) | ทำเหมือนเดิม | การ์ดใบแรก (ตอนนี้เป็นชาไทย) เปิดแทน เพราะ React จำ state ไว้กับตำแหน่ง 0 ไม่ใช่กับเครื่องดื่ม |
+
+```text
+ก่อน reverse:  [id 1 อเมริกาโน่ (open)] [2] [3] [4] [5]
+หลัง reverse:  [5] [4] [3] [2] [id 1 อเมริกาโน่ (open)]   ← key = id
+หลัง reverse:  [5 ชาไทย (open!)] [4] [3] [2] [1]           ← key = index
+```
+
+ปัญหานี้มากกว่า warning ใน console เพราะผู้ใช้เห็นข้อมูลผิดแก้ว ถ้าเป็นช่องกรอกจำนวนแก้ว ตัวเลขจะไปอยู่ผิดเมนู
+
+### Knowledge map (§5.4–5.8)
+
+```text
+Vite ──สร้าง──> React app ──ประกอบจาก──> component (§5.4)
+component ──เขียนด้วย──> JSX / TSX (TSX = JSX + type)       ตัวอย่าง: DrinkCard.tsx
+component ──รับ──> props (อ่านอย่างเดียว, §5.5)             ตัวอย่าง: <DrinkCard drink={drink} />
+component ──เป็นเจ้าของ──> state (§5.6)                     ตัวอย่าง: const [query, setQuery] = useState('')
+event ──เรียก──> setter ──ทำให้──> render ใหม่ (§5.6)       ตัวอย่าง: onChange={e => onQueryChange(e.target.value)}
+state + props ──คำนวณเป็น──> derived data (§5.7)            ตัวอย่าง: visibleDrinks = drinks.filter(...)
+array ──map เป็น──> list ──ต้องมี──> stable key (§5.8)      ตัวอย่าง: key={drink.id}
+```
+
+ตอบด้วยแผนที่: พิมพ์ "latte" → event `onChange` → `setQuery` ของ MenuPage → render ใหม่ → derived `visibleDrinks` เหลือ 2 → `DrinkList` map ด้วย `key={drink.id}`
+
+`npm run build` ผ่าน (TypeScript ไม่มี error)
+
 ## Lab 07 — API contract ที่ React คาดหวัง
 
 ระหว่างพัฒนา Vite proxy ส่ง `/api/*` ไปที่ Lab 05 server (`http://127.0.0.1:3000`) จึงไม่ติด CORS
@@ -96,6 +140,8 @@ UI states: `idle → loading → success (มีข้อมูล / empty) | er
 
 ## Lab 08 — ฝึกโจทย์กลางภาค (field `temperature`)
 
+ภาพก่อน: [lab08-before.png](screenshots/lab08-before.png) (ยังไม่มีแบบร้อน/เย็น/ปั่น) · ภาพหลัง: [lab08-orders.png](screenshots/lab08-orders.png) (มี badge และตัวกรอง)
+
 - field ใหม่อยู่ใน type `Order` และ `NewOrder` (`coffee-shop-react/src/types.ts`)
 - validation อยู่ใน `validateOrder()` ของ `OrderForm.tsx` และ `validateOrder()` ใน `05-api-async-crud/server.mjs`
 - filter อยู่ใน `OrderPage.tsx` เป็น derived data `visibleOrders`
@@ -108,6 +154,8 @@ UI states: `idle → loading → success (มีข้อมูล / empty) | er
 | ส่งค่าผิดตรงถึง API | `temperature: "warm"` ด้วย curl | 422 `errors.temperature` | ผ่าน |
 
 ## Lab 09 — ตารางคำขอ (Express API, port 3001)
+
+ภาพหน้า React ที่ต่อ API: [lab09-react.png](screenshots/lab09-react.png)
 
 | # | Method + path / input | คาดว่า | Status จริง | หลักฐาน |
 |---|---|---|---|---|
