@@ -3,14 +3,18 @@ import type { Drink } from '../types';
 import { DrinkFilters } from './DrinkFilters';
 import { DrinkList } from './DrinkList';
 
-type MenuPageProps = { drinks: Drink[] };
+type MenuPageProps = {
+  drinks: Drink[];
+  isStaff: boolean;
+  onUpdatePrice: (id: string, price: number) => Promise<string | null>;
+};
 
 const categoryWords: Record<Drink['category'], string> = {
   coffee: 'กาแฟ coffee',
   'non-coffee': 'non-coffee ชา นม',
 };
 
-export function MenuPage({ drinks }: MenuPageProps) {
+export function MenuPage({ drinks, isStaff, onUpdatePrice }: MenuPageProps) {
   // MenuPage เป็นเจ้าของ query เพราะทั้ง DrinkFilters และ DrinkList ต้องใช้ค่าเดียวกัน
   const [query, setQuery] = useState('');
   const [reversed, setReversed] = useState(false);
@@ -34,7 +38,7 @@ export function MenuPage({ drinks }: MenuPageProps) {
           เรียงกลับด้าน
         </button>
       </p>
-      <DrinkList drinks={visibleDrinks} />
+      <DrinkList drinks={visibleDrinks} isStaff={isStaff} onUpdatePrice={onUpdatePrice} />
     </section>
   );
 }

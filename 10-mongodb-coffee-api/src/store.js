@@ -30,6 +30,10 @@ export function createStore() {
       const doc = await MenuItem.create({ ...input, nameKey: input.name.toLowerCase() });
       return toApiMenuItem(doc);
     },
+    async updateMenuPrice(id, price) {
+      const doc = await MenuItem.findByIdAndUpdate(id, { $set: { price } }, { new: true, runValidators: true });
+      return doc ? toApiMenuItem(doc) : null;
+    },
     async listOrders({ limit, offset }) {
       // ดึงล่าสุดก่อน แล้วกลับลำดับให้เก่า → ใหม่ เหมือนเดิมบนหน้าเว็บ
       const [docs, total] = await Promise.all([

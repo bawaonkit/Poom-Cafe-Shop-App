@@ -39,6 +39,14 @@ function readMenuItem(body) {
   return Object.keys(errors).length ? { errors } : { value };
 }
 
+// พนักงานแก้ราคาเมนู: รับแค่ { price } เป็นจำนวนเต็ม 1–500
+function readMenuPrice(body) {
+  if (!isObject(body)) return { errors: { body: ['Send a JSON object'] } };
+  const errors = unknownFields(body, ['price']);
+  if (!Number.isInteger(body.price) || body.price < 1 || body.price > 500) errors.price = ['Use an integer from 1 to 500'];
+  return Object.keys(errors).length ? { errors } : { value: body.price };
+}
+
 // ตรวจรูปแบบของออร์เดอร์ (ยังไม่ถาม DB) — partial = PATCH แก้ได้แค่บาง field
 function readOrder(body, { partial = false } = {}) {
   if (!isObject(body)) return { errors: { body: ['Send a JSON object'] } };
@@ -137,6 +145,15 @@ export function createApp({ store = createStore(), staffPin = process.env.STAFF_
     if (errors) return problem(res, 422, 'Invalid input', errors);
     const item = await store.insertMenu(value); // ชื่อซ้ำ → unique index → error 11000 → 409 ด้านล่าง
     res.status(201).location(`/api/menu/${item.id}`).json({ data: item });
+  });
+
+  // แก้ราคาเมนู (พนักงาน) — ออร์เดอร์เก่าไม่เปลี่ยน เพราะเก็บ unitPrice ของตัวเองไว้ตอนสั่ง
+  app.patch('/api/menu/:id', staffOnly, async (req, res) => {
+    const { value: price, errors } = readMenuPrice(req.body);
+    if (errors) return problem(res, 422, 'Invalid input', errors);
+    const item = await store.updateMenuPrice(req.params.id, price);
+    if (!item) return problem(res, 404, 'Menu item not found');
+    res.json({ data: item });
   });
 
   // Lab 15: ไม่ส่งออร์เดอร์ทั้งหมดในครั้งเดียว (ร้านเปิดนานออร์เดอร์จะโตไม่หยุด) ส่งล่าสุด 50 รายการเป็นค่าเริ่มต้น

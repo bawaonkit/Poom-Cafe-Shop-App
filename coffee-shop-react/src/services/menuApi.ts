@@ -14,3 +14,9 @@ export async function createMenuItem(input: NewDrink): Promise<Drink> {
   const body = await requestJson<{ data: Drink }>('/api/menu', jsonBody('POST', input));
   return body.data;
 }
+
+// พนักงานแก้ราคา (ต้องมี PIN ใน sessionStorage — requestJson แนบ X-Staff-Pin ให้เอง)
+export async function updateMenuPrice(id: string, price: number): Promise<Drink> {
+  const body = await requestJson<{ data: Drink }>(`/api/menu/${id}`, jsonBody('PATCH', { price }));
+  return body.data;
+}

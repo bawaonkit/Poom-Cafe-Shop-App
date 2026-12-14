@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Drink, NewDrink } from './types';
 import { ApiError, getStaffPin } from './services/http';
-import { createMenuItem, getMenu } from './services/menuApi';
+import { createMenuItem, getMenu, updateMenuPrice } from './services/menuApi';
 import { MenuPage } from './components/MenuPage';
 import { OrderPage } from './components/OrderPage';
 import { AddDrinkForm } from './components/AddDrinkForm';
@@ -46,6 +46,22 @@ function App() {
     }
   }
 
+  // พนักงานแก้ราคา: อัปเดต drinks ด้วยข้อมูลที่ API ส่งกลับ (ไม่เดาเอง) · คืนข้อความ error หรือ null ถ้าสำเร็จ
+  async function handleUpdatePrice(id: string, price: number): Promise<string | null> {
+    try {
+      const updated = await updateMenuPrice(id, price);
+      setDrinks(current => current.map(drink => (drink.id === updated.id ? updated : drink)));
+      return null;
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.status === 401) return 'PIN ไม่ถูกต้องหรือหมดอายุ ออกแล้วเข้าโหมดพนักงานใหม่';
+        if (error.status === 404) return 'ไม่พบเมนูนี้แล้ว';
+        if (error.status === 422) return 'ราคาต้องเป็นจำนวนเต็ม 1–500 บาท';
+      }
+      return 'บันทึกไม่สำเร็จ เชื่อมต่อ API ไม่ได้';
+    }
+  }
+
   return (
     <>
       <header className="site-header">
@@ -77,7 +93,7 @@ function App() {
         )}
         {status === 'success' && (
           <>
-            <MenuPage drinks={drinks} />
+            <MenuPage drinks={drinks} isStaff={isStaff} onUpdatePrice={handleUpdatePrice} />
             <OrderPage drinks={drinks} isStaff={isStaff} />
             {isStaff && (
             <section aria-labelledby="add-drink-heading" className="add-drink">

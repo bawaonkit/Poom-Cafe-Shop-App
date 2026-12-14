@@ -22,6 +22,7 @@ function fakeStore() {
       if (menu.some(m => m.name.toLowerCase() === input.name.toLowerCase())) throw Object.assign(new Error('dup'), { code: 11000 });
       const item = { id: oid(next++), ...input }; menu.push(item); return item;
     },
+    async updateMenuPrice(id, price) { const m = menu.find(x => x.id === id); return m ? Object.assign(m, { price }) : null; },
     async listOrders({ limit, offset }) { return { items: orders.slice(offset, offset + limit), total: orders.length }; },
     async insertOrder(input) { const o = { id: oid(next++), ...input }; orders.push(o); return o; },
     async updateOrder(id, changes) { const o = orders.find(x => x.id === id); return o ? Object.assign(o, changes) : null; },
@@ -115,6 +116,47 @@ test('staff PIN: customers can order, only staff can add menu / change status / 
   const ready = await send(`/api/orders/${order.id}`, 'PATCH', { status: 'ready' });
   assert.equal((await ready.json()).data.status, 'ready');
   assert.equal((await send(`/api/orders/${order.id}`, 'PATCH', { status: 'lost' })).status, 422);
+});
+
+test('PATCH /api/menu/:id price: staff only, 1–500 integer, 404, old orders keep unitPrice', async () => {
+  const americano = oid(1);
+  const before = await send('/api/orders', 'POST', { customerName: 'Fah', menuId: americano, quantity: 2, temperature: 'hot' }, null);
+  const { data: oldOrder } = await before.json();
+  const oldPrice = oldOrder.unitPrice;
+
+  // ไม่มี PIN / PIN ผิด → 401 และราคาไม่เปลี่ยน
+  assert.equal((await send(`/api/menu/${americano}`, 'PATCH', { price: 99 }, null)).status, 401);
+  assert.equal((await send(`/api/menu/${americano}`, 'PATCH', { price: 99 }, 'wrong')).status, 401);
+  assert.equal(store.menu[0].price, oldPrice);
+
+  // ราคาผิด → 422
+  for (const body of [{ price: 0 }, { price: 501 }, { price: 12.5 }, { price: '60' }, {}, { price: 60, name: 'x' }, [60]]) {
+    const response = await send(`/api/menu/${americano}`, 'PATCH', body);
+    assert.equal(response.status, 422, JSON.stringify(body));
+  }
+  const unknown = await (await send(`/api/menu/${americano}`, 'PATCH', { price: 60, name: 'x' })).json();
+  assert.ok(unknown.errors.name);
+  assert.equal(store.menu[0].price, oldPrice);
+
+  // ไม่เจอเมนู → 404, id ผิดรูป → 422
+  assert.equal((await send(`/api/menu/${oid(999)}`, 'PATCH', { price: 60 })).status, 404);
+  assert.equal((await send('/api/menu/1', 'PATCH', { price: 60 })).status, 422);
+
+  // พนักงานแก้ได้ ขอบ 1 และ 500 ผ่าน
+  assert.equal((await send(`/api/menu/${americano}`, 'PATCH', { price: 1 })).status, 200);
+  assert.equal((await send(`/api/menu/${americano}`, 'PATCH', { price: 500 })).status, 200);
+  const updated = await send(`/api/menu/${americano}`, 'PATCH', { price: oldPrice + 5 });
+  assert.equal(updated.status, 200);
+  const { data: item } = await updated.json();
+  assert.equal(item.id, americano);
+  assert.equal(item.price, oldPrice + 5);
+  assert.equal((await (await fetch(`${base}/api/menu/${americano}`)).json()).data.price, oldPrice + 5);
+
+  // ออร์เดอร์เก่ายังเป็นราคาเดิม ออร์เดอร์ใหม่ได้ราคาใหม่
+  const list = await (await fetch(`${base}/api/orders`)).json();
+  assert.equal(list.data.find(o => o.id === oldOrder.id).unitPrice, oldPrice);
+  const after = await send('/api/orders', 'POST', { customerName: 'Fah', menuId: americano, quantity: 1, temperature: 'hot' }, null);
+  assert.equal((await after.json()).data.unitPrice, oldPrice + 5);
 });
 
 test('placeholder PIN from .env.example is never accepted', async () => {
