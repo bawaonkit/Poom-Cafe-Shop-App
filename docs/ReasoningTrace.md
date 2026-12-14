@@ -199,7 +199,7 @@ POST /api/menu 400 2.2ms
 
 ## Lab 10 — MongoDB (10-mongodb-coffee-api, port 3001)
 
-คัดลอกแนวคิดจาก Lab 09 (โปรเจกต์แยก) แล้วเปลี่ยนที่เก็บจาก array เป็น MongoDB ผ่าน Mongoose (`MenuItem`, `Order`) ทดสอบกับ MongoDB ใน Docker (`npm run db:up`); ถ้าใช้ Atlas แค่เปลี่ยน `MONGODB_URI` ใน `.env`
+คัดลอกแนวคิดจาก Lab 09 (โปรเจกต์แยก) แล้วเปลี่ยนที่เก็บจาก array เป็น MongoDB ผ่าน Mongoose (`MenuItem`, `Order`) ตอนทำ Lab 10 ทดสอบกับ MongoDB ใน Docker ก่อน ปัจจุบันใช้ MongoDB Atlas โดยใส่ `MONGODB_URI` ใน `.env`
 
 อ่าน ER ร้านหนังสือแล้วเอามาใช้กับร้านกาแฟ:
 

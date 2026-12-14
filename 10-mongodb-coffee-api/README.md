@@ -2,12 +2,12 @@
 
 ```bash
 npm ci
-cp .env.example .env     # ใส่ URI Atlas ของตัวเอง หรือใช้ Docker: npm run db:up
+cp .env.example .env     # ใส่ URI Atlas ของตัวเอง
 npm run db:check         # Database ping: OK
 npm run seed             # เมนู 5 รายการ (รันซ้ำได้ ไม่เพิ่มซ้ำ)
 npm run dev              # http://127.0.0.1:3001
 npm test                 # unit test (store ปลอม ไม่ต้องมี DB)
-MONGODB_URI=mongodb://127.0.0.1:27018 npm run test:integration   # ต้องมี MongoDB
+MONGODB_URI="<URI ของคุณ>" npm run test:integration   # ต้องมี MongoDB จริง (สร้างฐานชั่วคราวแล้วลบ)
 ```
 
 ## ข้อตกลง API

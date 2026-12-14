@@ -10,8 +10,6 @@
     "start": "node --env-file=.env src/server.js",
     "seed": "node --env-file=.env scripts/seed.js",
     "db:check": "node --env-file=.env scripts/check-db.js",
-    "db:up": "docker compose up -d --wait --wait-timeout 120 db",
-    "db:stop": "docker compose stop db",
     "test": "node --test test/app.test.js test/model.test.js",
     "test:integration": "node --test test/database.test.js"
   },
