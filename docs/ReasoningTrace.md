@@ -309,3 +309,19 @@ Commit message: ขึ้นต้นด้วย Lab ที่ทำ และ�
 จุดที่ต้องคิด: Express ฟังที่ `127.0.0.1` ซึ่งในกล่องหมายถึงกล่องตัวเอง กล่อง web จึงเรียกไม่ถึง → ใช้ env `HOST=0.0.0.0` เฉพาะใน compose (บนเครื่องยังเป็น `127.0.0.1`) และในกล่องเรียก DB ด้วยชื่อ service `db` ไม่ใช่ `127.0.0.1`
 
 Container แก้ "เครื่องฉันรันได้": ทุกเครื่องได้ Node 22, MongoDB 7, nginx และ dependency รุ่นเดียวกัน ใช้คำสั่งเดียวเปิดทั้งร้าน
+
+## Lab 14 — Learning Journey Dataset
+
+| ข้อกำหนด | มี |
+|---|---|
+| entries ≥ 8 | 16 (LJ-001 ถึง LJ-016) |
+| bad/improved prompt ≥ 5 คู่ | 6 คู่ใน LJ (011–016) + 6 คู่ใน [PromptPlaybook.md](PromptPlaybook.md) |
+| reasoning trace ≥ 5 | ไฟล์นี้มีทุก Lab 01–15 |
+| rejected AI suggestion ≥ 1 | LJ-015 |
+| sample JSONL | `data/learning-journey.sample.jsonl` สร้างด้วย `python3 scripts/lj-to-jsonl.py docs/LearningJourneyDataset.md data/learning-journey.sample.jsonl` (16 แถว อ่านเป็น JSON ได้ทุกแถว) |
+
+ตรวจ RAG-ready: ไม่มี secret ไม่มีข้อมูลส่วนตัว (มีแค่ชื่อเล่นในตัวอย่าง) ทุก entry มี Verification
+
+Entry ที่ยังไม่ควร RAG-ready เต็มที่: LJ-001 เพราะ Verification แค่ "เปิด index.html และ git status" ไม่มีผลที่วัดได้ คนอื่นเอาไปใช้ซ้ำยาก
+
+Verification ต่างจาก Outcome: outcome = "ทำเสร็จแล้ว" ส่วน verification = "พิสูจน์อย่างไรว่าใช้ได้" เช่น LJ-012 บอกว่าปิด DB แล้ว smoke ขึ้น FAIL จริง
