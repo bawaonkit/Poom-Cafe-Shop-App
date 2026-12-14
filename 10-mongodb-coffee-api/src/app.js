@@ -5,6 +5,8 @@ import { createStore } from './store.js';
 const CATEGORIES = ['coffee', 'non-coffee'];
 const TEMPERATURES = ['hot', 'iced', 'frappe'];
 const STATUSES = ['pending', 'preparing', 'ready', 'picked_up'];
+// สถานะเดินหน้าได้ทีละขั้นเท่านั้น (ถอยหลังหรือข้ามขั้นไม่ได้)
+const NEXT_STATUS = { pending: 'preparing', preparing: 'ready', ready: 'picked_up' };
 const MENU_FIELDS = ['name', 'nameTh', 'category', 'price', 'description'];
 const ORDER_FIELDS = ['customerName', 'menuId', 'quantity', 'temperature', 'comment'];
 
@@ -173,11 +175,29 @@ export function createApp({ store = createStore(), staffPin = process.env.STAFF_
     res.status(201).location(`/api/orders/${order.id}`).json({ data: order });
   });
 
+  // กฎของร้านอยู่ที่ API (ไม่ใช่แค่ซ่อนปุ่มบนหน้าเว็บ): ยิง API ตรงก็ฝ่าไม่ได้
+  //  - สถานะเดินหน้าทีละขั้น pending → preparing → ready → picked_up ถอยหลัง/ข้ามขั้น = 409
+  //  - แก้จำนวน แบบ หมายเหตุ ได้เฉพาะตอนยัง pending (เริ่มทำแล้วแก้ไม่ได้) = 409
   app.patch('/api/orders/:id', staffOnly, async (req, res) => {
     const { value, errors } = readOrder(req.body, { partial: true });
     if (errors) return problem(res, 422, 'Invalid order', errors);
-    const order = await store.updateOrder(req.params.id, value);
-    if (!order) return problem(res, 404, 'Order not found');
+    const current = await store.findOrder(req.params.id);
+    if (!current) return problem(res, 404, 'Order not found');
+    if ('status' in value && value.status !== NEXT_STATUS[current.status]) {
+      const next = NEXT_STATUS[current.status];
+      return problem(res, 409, 'Order status can only move forward one step', {
+        status: [next ? `From ${current.status} you can only move to ${next}` : `${current.status} is the final status`],
+      });
+    }
+    const editsDrink = ['quantity', 'temperature', 'comment'].filter(key => key in value);
+    if (editsDrink.length && current.status !== 'pending') {
+      return problem(res, 409, 'Order is already being prepared', Object.fromEntries(
+        editsDrink.map(key => [key, ['Can only change while the order is pending']]),
+      ));
+    }
+    // ส่งสถานะที่อ่านมาไปด้วย: ถ้ามีคนเปลี่ยนสถานะตัดหน้าระหว่างนี้ จะไม่อัปเดตทับ (ได้ 409)
+    const order = await store.updateOrder(req.params.id, value, current.status);
+    if (!order) return problem(res, 409, 'Order changed by someone else, reload and try again');
     res.json({ data: order });
   });
 

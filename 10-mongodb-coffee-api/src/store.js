@@ -45,8 +45,15 @@ export function createStore() {
     async insertOrder(input) {
       return toApiOrder(await Order.create(input));
     },
-    async updateOrder(id, changes) {
-      const doc = await Order.findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true });
+    async findOrder(id) {
+      const doc = await Order.findById(id);
+      return doc ? toApiOrder(doc) : null;
+    },
+    // expectedStatus: อัปเดตเฉพาะเมื่อสถานะยังเป็นค่าที่อ่านไว้ (ออร์เดอร์เก่าที่ไม่มี status นับเป็น pending)
+    async updateOrder(id, changes, expectedStatus) {
+      const filter = { _id: id };
+      if (expectedStatus) filter.status = expectedStatus === 'pending' ? { $in: ['pending', null] } : expectedStatus;
+      const doc = await Order.findOneAndUpdate(filter, { $set: changes }, { new: true, runValidators: true });
       return doc ? toApiOrder(doc) : null;
     },
     async removeOrder(id) {

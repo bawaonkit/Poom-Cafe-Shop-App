@@ -25,7 +25,12 @@ function fakeStore() {
     async updateMenuPrice(id, price) { const m = menu.find(x => x.id === id); return m ? Object.assign(m, { price }) : null; },
     async listOrders({ limit, offset }) { return { items: orders.slice(offset, offset + limit), total: orders.length }; },
     async insertOrder(input) { const o = { id: oid(next++), ...input }; orders.push(o); return o; },
-    async updateOrder(id, changes) { const o = orders.find(x => x.id === id); return o ? Object.assign(o, changes) : null; },
+    async findOrder(id) { return orders.find(x => x.id === id) ?? null; },
+    async updateOrder(id, changes, expectedStatus) {
+      const o = orders.find(x => x.id === id);
+      if (!o || (expectedStatus && o.status !== expectedStatus)) return null;
+      return Object.assign(o, changes);
+    },
     async removeOrder(id) { const i = orders.findIndex(x => x.id === id); if (i < 0) return false; orders.splice(i, 1); return true; },
   };
 }
@@ -113,9 +118,52 @@ test('staff PIN: customers can order, only staff can add menu / change status / 
 
   assert.equal((await send(`/api/orders/${order.id}`, 'PATCH', { status: 'ready' }, null)).status, 401);
   assert.equal((await del(`/api/orders/${order.id}`, null)).status, 401);
-  const ready = await send(`/api/orders/${order.id}`, 'PATCH', { status: 'ready' });
-  assert.equal((await ready.json()).data.status, 'ready');
+  const preparing = await send(`/api/orders/${order.id}`, 'PATCH', { status: 'preparing' });
+  assert.equal((await preparing.json()).data.status, 'preparing');
   assert.equal((await send(`/api/orders/${order.id}`, 'PATCH', { status: 'lost' })).status, 422);
+});
+
+test('order status only moves forward one step; drink details lock once preparing', async () => {
+  const created = await send('/api/orders', 'POST', { customerName: 'Ploy', menuId: oid(1), quantity: 1, temperature: 'hot' }, null);
+  const { data: order } = await created.json();
+  const patch = body => send(`/api/orders/${order.id}`, 'PATCH', body);
+
+  // ข้ามขั้น pending → ready ไม่ได้ และสถานะไม่เปลี่ยน
+  const skip = await patch({ status: 'ready' });
+  assert.equal(skip.status, 409);
+  assert.ok((await skip.json()).errors.status);
+  assert.equal(store.orders.find(o => o.id === order.id).status, 'pending');
+  assert.equal((await patch({ status: 'pending' })).status, 409, 'same status is not a step forward');
+
+  // ตอน pending แก้จำนวน/แบบ/หมายเหตุ ได้
+  assert.equal((await patch({ quantity: 2, temperature: 'iced', comment: 'หวานน้อย' })).status, 200);
+
+  // เดินหน้าทีละขั้นได้
+  assert.equal((await patch({ status: 'preparing' })).status, 200);
+
+  // เริ่มทำแล้ว: แก้จำนวน แบบ หมายเหตุ ไม่ได้ (409) ค่าเดิมยังอยู่
+  for (const body of [{ quantity: 5 }, { temperature: 'hot' }, { comment: 'x' }, { status: 'ready', quantity: 3 }]) {
+    assert.equal((await patch(body)).status, 409, JSON.stringify(body));
+  }
+  const saved = store.orders.find(o => o.id === order.id);
+  assert.equal(saved.quantity, 2);
+  assert.equal(saved.status, 'preparing');
+
+  // ถอยหลังไม่ได้
+  assert.equal((await patch({ status: 'pending' })).status, 409);
+  assert.equal((await patch({ status: 'ready' })).status, 200);
+  assert.equal((await patch({ status: 'preparing' })).status, 409);
+  assert.equal((await patch({ status: 'picked_up' })).status, 200);
+
+  // picked_up เป็นขั้นสุดท้าย
+  const final = await patch({ status: 'ready' });
+  assert.equal(final.status, 409);
+  assert.match((await final.json()).errors.status[0], /final/);
+
+  // ไม่มี PIN ยังเป็น 401, ไม่เจอออร์เดอร์ 404, status แปลก 422 (ตรวจก่อนกฎสถานะ)
+  assert.equal((await send(`/api/orders/${order.id}`, 'PATCH', { status: 'ready' }, null)).status, 401);
+  assert.equal((await send(`/api/orders/${oid(999)}`, 'PATCH', { status: 'preparing' })).status, 404);
+  assert.equal((await patch({ status: 'lost' })).status, 422);
 });
 
 test('PATCH /api/menu/:id price: staff only, 1–500 integer, 404, old orders keep unitPrice', async () => {
