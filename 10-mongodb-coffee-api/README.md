@@ -1,0 +1,29 @@
+# Lab 10 — Express + MongoDB API ของ Poom Café
+
+```bash
+npm ci
+cp .env.example .env     # ใส่ URI Atlas ของตัวเอง หรือใช้ Docker: npm run db:up
+npm run db:check         # Database ping: OK
+npm run seed             # เมนู 5 รายการ (รันซ้ำได้ ไม่เพิ่มซ้ำ)
+npm run dev              # http://127.0.0.1:3001
+npm test                 # unit test (store ปลอม ไม่ต้องมี DB)
+MONGODB_URI=mongodb://127.0.0.1:27018 npm run test:integration   # ต้องมี MongoDB
+```
+
+## ข้อตกลง API
+
+| คำขอ | ผลสำเร็จ | กรณีอื่น |
+|---|---|---|
+| `GET /health` | 200 `{status, service}` | — |
+| `GET /api/menu?limit=20&offset=0` | 200 `{data, pagination}` | 422 query ผิด |
+| `GET /api/menu/:id` | 200 `{data}` | 422 id ไม่ใช่ ObjectId; 404 ไม่พบ |
+| `POST /api/menu` | 201 `{data}` + `Location` | 400 JSON พัง; 422 ฟิลด์ผิด; 409 ชื่อซ้ำ |
+| `GET /api/orders?limit=50&offset=0` | 200 `{data, pagination}` ล่าสุด 50 รายการ | 422 query ผิด |
+| `POST /api/orders` | 201 `{data}` + `Location`, `unitPrice` = ราคาเมนูตอนสั่ง | 422 ฟิลด์ผิด / ไม่พบเมนู |
+| `PATCH /api/orders/:id` | 200 `{data}` แก้ได้แค่ `quantity`, `temperature`, `comment` | 404 / 422 |
+| `DELETE /api/orders/:id` | 204 | 404 / 422 |
+| endpoint อื่น | — | 404 problem JSON |
+
+ข้อผิดพลาดใช้ `application/problem+json` และ `requestId` ใน body ตรงกับ header `X-Request-Id` ส่วน 500 ไม่ส่งรายละเอียดภายใน
+
+ต่างจาก Lab 09: id เป็น ObjectId (24 ตัวอักษร), ข้อมูลอยู่ถาวรใน MongoDB, ออร์เดอร์จำราคาตอนสั่ง, `/api/orders` แบ่งหน้า
