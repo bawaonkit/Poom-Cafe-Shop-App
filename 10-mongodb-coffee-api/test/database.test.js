@@ -16,7 +16,7 @@ before(async () => {
   const dbName = `poom_cafe_test_${randomUUID().slice(0, 8)}`;
   await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 5000 });
   await MenuItem.init();
-  server = createApp().listen(0, '127.0.0.1');
+  server = createApp({ staffPin: 'test-pin' }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -28,7 +28,7 @@ after(async () => {
   await mongoose.disconnect();
 });
 
-const send = (path, method, body) => fetch(base + path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const send = (path, method, body) => fetch(base + path, { method, headers: { 'Content-Type': 'application/json', 'X-Staff-Pin': 'test-pin' }, body: JSON.stringify(body) });
 
 test('menu + order round trip through MongoDB, unique name, price snapshot', { skip: !uri && 'set MONGODB_URI' }, async () => {
   const latte = await (await send('/api/menu', 'POST', { name: 'Latte', nameTh: 'ลาเต้', category: 'coffee', price: 55, description: 'นุ่ม' })).json();
@@ -43,5 +43,5 @@ test('menu + order round trip through MongoDB, unique name, price snapshot', { s
   assert.equal(list.pagination.total, 1);
   assert.equal(list.data.find(o => o.id === order.id).unitPrice, 55);
 
-  assert.equal((await fetch(`${base}/api/orders/${order.id}`, { method: 'DELETE' })).status, 204);
+  assert.equal((await fetch(`${base}/api/orders/${order.id}`, { method: 'DELETE', headers: { 'X-Staff-Pin': 'test-pin' } })).status, 204);
 });

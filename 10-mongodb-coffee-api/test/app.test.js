@@ -32,15 +32,18 @@ function fakeStore() {
 let server, base, store;
 before(async () => {
   store = fakeStore();
-  server = createApp({ store }).listen(0, '127.0.0.1');
+  server = createApp({ store, staffPin: '2468' }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
 
-const send = (path, method, body) => fetch(base + path, {
-  method, headers: { 'Content-Type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body),
+const send = (path, method, body, pin = '2468') => fetch(base + path, {
+  method,
+  headers: { 'Content-Type': 'application/json', ...(pin && { 'X-Staff-Pin': pin }) },
+  body: typeof body === 'string' ? body : JSON.stringify(body),
 });
+const del = (path, pin = '2468') => fetch(base + path, { method: 'DELETE', headers: pin ? { 'X-Staff-Pin': pin } : {} });
 
 test('health + menu pagination + query validation', async () => {
   const health = await fetch(`${base}/health`);
@@ -86,13 +89,40 @@ test('orders: snapshot unitPrice, CRUD 201/200/204/404, NoSQL operator rejected'
   const patched = await send(`/api/orders/${order.id}`, 'PATCH', { quantity: 3 });
   assert.equal((await patched.json()).data.quantity, 3);
   assert.equal((await send(`/api/orders/${order.id}`, 'PATCH', { unitPrice: 1 })).status, 422);
-  assert.equal((await fetch(`${base}/api/orders/${order.id}`, { method: 'DELETE' })).status, 204);
-  assert.equal((await fetch(`${base}/api/orders/${order.id}`, { method: 'DELETE' })).status, 404);
+  assert.equal((await del(`/api/orders/${order.id}`)).status, 204);
+  assert.equal((await del(`/api/orders/${order.id}`)).status, 404);
 
   const missingMenu = await send('/api/orders', 'POST', { customerName: 'Poom', menuId: oid(999), quantity: 1, temperature: 'hot' });
   assert.equal(missingMenu.status, 422);
   const injection = await send('/api/orders', 'POST', { customerName: { $ne: '' }, menuId: { $gt: '' }, quantity: 1, temperature: 'hot' });
   assert.equal(injection.status, 422);
+});
+
+test('staff PIN: customers can order, only staff can add menu / change status / delete', async () => {
+  const drink = { name: 'Espresso', nameTh: 'เอสเปรสโซ', category: 'coffee', price: 40, description: 'เข้ม' };
+  assert.equal((await send('/api/menu', 'POST', drink, null)).status, 401);
+  assert.equal((await send('/api/menu', 'POST', drink, 'wrong')).status, 401);
+  assert.equal((await fetch(`${base}/api/staff/check`, { headers: { 'X-Staff-Pin': '2468' } })).status, 204);
+  assert.equal((await fetch(`${base}/api/staff/check`)).status, 401);
+
+  const created = await send('/api/orders', 'POST', { customerName: 'Mint', menuId: oid(1), quantity: 1, temperature: 'hot' }, null);
+  assert.equal(created.status, 201);
+  const { data: order } = await created.json();
+  assert.equal(order.status, 'pending');
+
+  assert.equal((await send(`/api/orders/${order.id}`, 'PATCH', { status: 'ready' }, null)).status, 401);
+  assert.equal((await del(`/api/orders/${order.id}`, null)).status, 401);
+  const ready = await send(`/api/orders/${order.id}`, 'PATCH', { status: 'ready' });
+  assert.equal((await ready.json()).data.status, 'ready');
+  assert.equal((await send(`/api/orders/${order.id}`, 'PATCH', { status: 'lost' })).status, 422);
+});
+
+test('placeholder PIN from .env.example is never accepted', async () => {
+  const s = createApp({ store: fakeStore(), staffPin: 'change-me' }).listen(0, '127.0.0.1');
+  await once(s, 'listening');
+  const response = await fetch(`http://127.0.0.1:${s.address().port}/api/orders/${oid(1)}`, { method: 'DELETE', headers: { 'X-Staff-Pin': 'change-me' } });
+  s.close();
+  assert.equal(response.status, 401);
 });
 
 test('orders list is paginated (default 50, max 100)', async () => {

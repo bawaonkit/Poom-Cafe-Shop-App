@@ -9,7 +9,7 @@ export const toApiMenuItem = doc => ({
 export const toApiOrder = doc => ({
   id: String(doc._id), customerName: doc.customerName, menuId: String(doc.menuId),
   unitPrice: doc.unitPrice, quantity: doc.quantity, temperature: doc.temperature,
-  comment: doc.comment, createdAt: doc.createdAt.toISOString(), updatedAt: doc.updatedAt.toISOString(),
+  comment: doc.comment, status: doc.status ?? 'pending', createdAt: doc.createdAt.toISOString(), updatedAt: doc.updatedAt.toISOString(),
 });
 
 // store = ชั้นเดียวที่คุยกับ MongoDB; app.js ไม่รู้จัก Mongoose (test จึงใส่ store ปลอมได้)

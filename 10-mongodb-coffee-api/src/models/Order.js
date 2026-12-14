@@ -9,6 +9,8 @@ const orderSchema = new mongoose.Schema({
   quantity: { type: Number, required: true, min: 1, max: 10, validate: Number.isInteger },
   temperature: { type: String, required: true, enum: ['hot', 'iced', 'frappe'] },
   comment: { type: String, default: '', trim: true },
+  // สถานะสำหรับบาริสต้า: รอทำ → กำลังทำ → เสร็จ → ลูกค้ารับแล้ว
+  status: { type: String, enum: ['pending', 'preparing', 'ready', 'picked_up'], default: 'pending' },
 }, { timestamps: true, bufferCommands: false });
 
 export const Order = mongoose.model('Order', orderSchema);

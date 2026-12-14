@@ -1,9 +1,10 @@
 import express from 'express';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { createStore } from './store.js';
 
 const CATEGORIES = ['coffee', 'non-coffee'];
 const TEMPERATURES = ['hot', 'iced', 'frappe'];
+const STATUSES = ['pending', 'preparing', 'ready', 'picked_up'];
 const MENU_FIELDS = ['name', 'nameTh', 'category', 'price', 'description'];
 const ORDER_FIELDS = ['customerName', 'menuId', 'quantity', 'temperature', 'comment'];
 
@@ -41,7 +42,7 @@ function readMenuItem(body) {
 // ตรวจรูปแบบของออร์เดอร์ (ยังไม่ถาม DB) — partial = PATCH แก้ได้แค่บาง field
 function readOrder(body, { partial = false } = {}) {
   if (!isObject(body)) return { errors: { body: ['Send a JSON object'] } };
-  const allowed = partial ? ['quantity', 'temperature', 'comment'] : ORDER_FIELDS;
+  const allowed = partial ? ['quantity', 'temperature', 'comment', 'status'] : ORDER_FIELDS;
   const errors = unknownFields(body, allowed);
   const has = key => !partial || key in body;
   if (partial && Object.keys(body).length === 0) errors.body = ['Send at least one field'];
@@ -56,14 +57,32 @@ function readOrder(body, { partial = false } = {}) {
     errors.temperature = [`Use one of: ${TEMPERATURES.join(', ')}`];
   }
   if ('comment' in body && typeof body.comment !== 'string') errors.comment = ['Must be a string'];
+  if ('status' in body && !STATUSES.includes(body.status)) errors.status = [`Use one of: ${STATUSES.join(', ')}`];
   if (Object.keys(errors).length) return { errors };
   const value = {};
   for (const key of allowed) if (key in body) value[key] = typeof body[key] === 'string' ? body[key].trim() : body[key];
   return { value };
 }
 
-export function createApp({ store = createStore() } = {}) {
+// PIN พนักงาน: เทียบแบบ timingSafeEqual (ใช้เวลาเท่ากันทุกครั้ง เดาทีละตัวจากเวลาไม่ได้)
+const digest = text => createHash('sha256').update(String(text)).digest();
+function pinMatches(given, expected) {
+  if (!expected || typeof given !== 'string' || !given) return false;
+  return timingSafeEqual(digest(given), digest(expected));
+}
+
+export function createApp({ store = createStore(), staffPin = process.env.STAFF_PIN } = {}) {
   const app = express();
+  if (staffPin === 'change-me') staffPin = undefined; // ค่าตัวอย่างจาก .env.example ใช้จริงไม่ได้
+  if (!staffPin && process.env.NODE_ENV !== 'test') {
+    console.warn('STAFF_PIN is not set: staff-only actions (add menu, edit/delete orders) will be refused.');
+  }
+
+  // ลูกค้า: ดูเมนู สั่ง และดูสถานะได้ · พนักงาน (ส่ง header X-Staff-Pin): เพิ่มเมนู แก้/ลบออร์เดอร์
+  function staffOnly(req, res, next) {
+    if (!pinMatches(req.get('X-Staff-Pin'), staffPin)) return problem(res, 401, 'Staff PIN required');
+    next();
+  }
   app.disable('x-powered-by');
 
   // request ID + log method/path/status/duration (ไม่ log body)
@@ -80,6 +99,9 @@ export function createApp({ store = createStore() } = {}) {
   app.use(express.json({ limit: '100kb', strict: false }));
 
   app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'poom-cafe-api' }));
+
+  // หน้าเว็บใช้ตรวจว่า PIN ที่พนักงานกรอกถูกไหม (ถูก = 204, ผิด = 401)
+  app.get('/api/staff/check', staffOnly, (_req, res) => res.status(204).end());
 
   // อ่าน limit/offset จาก query; ผิด → คืน errors (ใช้ทั้งเมนูและออร์เดอร์)
   function readPage(query, defaultLimit) {
@@ -110,7 +132,7 @@ export function createApp({ store = createStore() } = {}) {
     res.json({ data: item });
   });
 
-  app.post('/api/menu', async (req, res) => {
+  app.post('/api/menu', staffOnly, async (req, res) => {
     const { value, errors } = readMenuItem(req.body);
     if (errors) return problem(res, 422, 'Invalid input', errors);
     const item = await store.insertMenu(value); // ชื่อซ้ำ → unique index → error 11000 → 409 ด้านล่าง
@@ -130,11 +152,11 @@ export function createApp({ store = createStore() } = {}) {
     if (errors) return problem(res, 422, 'Invalid order', errors);
     const menuItem = await store.findMenu(value.menuId);
     if (!menuItem) return problem(res, 422, 'Invalid order', { menuId: ['Menu item not found'] });
-    const order = await store.insertOrder({ comment: '', ...value, unitPrice: menuItem.price });
+    const order = await store.insertOrder({ comment: '', ...value, unitPrice: menuItem.price, status: 'pending' });
     res.status(201).location(`/api/orders/${order.id}`).json({ data: order });
   });
 
-  app.patch('/api/orders/:id', async (req, res) => {
+  app.patch('/api/orders/:id', staffOnly, async (req, res) => {
     const { value, errors } = readOrder(req.body, { partial: true });
     if (errors) return problem(res, 422, 'Invalid order', errors);
     const order = await store.updateOrder(req.params.id, value);
@@ -142,7 +164,7 @@ export function createApp({ store = createStore() } = {}) {
     res.json({ data: order });
   });
 
-  app.delete('/api/orders/:id', async (req, res) => {
+  app.delete('/api/orders/:id', staffOnly, async (req, res) => {
     if (!(await store.removeOrder(req.params.id))) return problem(res, 404, 'Order not found');
     res.status(204).end();
   });

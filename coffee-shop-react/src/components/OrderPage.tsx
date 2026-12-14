@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { temperatureLabel, type Drink, type NewOrder, type Order, type Temperature } from '../types';
+import { statusLabel, temperatureLabel, type Drink, type NewOrder, type Order, type OrderStatus, type Temperature } from '../types';
 import { ApiError, createOrder, deleteOrder, getOrders, updateOrder } from '../services/orderApi';
 import { OrderForm } from './OrderForm';
 import { OrderList } from './OrderList';
 
-type OrderPageProps = { drinks: Drink[] };
+type OrderPageProps = { drinks: Drink[]; isStaff: boolean };
+
+// ลูกค้ารอดูว่าแก้วตัวเองเสร็จหรือยัง จึงโหลดออร์เดอร์ใหม่ทุก 15 วินาที เฉพาะตอนเปิดแท็บนี้อยู่
+const REFRESH_MS = 15000;
 
 type LoadStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -16,7 +19,7 @@ function describe(error: unknown) {
   return 'เชื่อมต่อ API ไม่ได้ ตรวจว่าเปิด server แล้วหรือยัง';
 }
 
-export function OrderPage({ drinks }: OrderPageProps) {
+export function OrderPage({ drinks, isStaff }: OrderPageProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [status, setStatus] = useState<LoadStatus>('idle');
   const [message, setMessage] = useState('');
@@ -43,7 +46,18 @@ export function OrderPage({ drinks }: OrderPageProps) {
     }
 
     load();
-    return () => controller.abort();
+    const timer = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        setOrders(await getOrders(controller.signal));
+      } catch {
+        // โหลดรอบถัดไปใหม่ ไม่ต้องรบกวนผู้ใช้
+      }
+    }, REFRESH_MS);
+    return () => {
+      clearInterval(timer);
+      controller.abort();
+    };
   }, []);
 
   async function handleCreate(input: NewOrder) {
@@ -63,6 +77,16 @@ export function OrderPage({ drinks }: OrderPageProps) {
     try {
       const updated = await updateOrder(order.id, { quantity });
       setOrders(current => current.map(item => (item.id === updated.id ? updated : item)));
+    } catch (error) {
+      setMessage(describe(error));
+    }
+  }
+
+  async function handleChangeStatus(order: Order, next: OrderStatus) {
+    try {
+      const updated = await updateOrder(order.id, { status: next });
+      setOrders(current => current.map(item => (item.id === updated.id ? updated : item)));
+      setMessage(`ออร์เดอร์ของ ${order.customerName}: ${statusLabel[next]}`);
     } catch (error) {
       setMessage(describe(error));
     }
@@ -117,7 +141,9 @@ export function OrderPage({ drinks }: OrderPageProps) {
           <OrderList
             orders={visibleOrders}
             drinks={drinks}
+            isStaff={isStaff}
             onChangeQuantity={handleChangeQuantity}
+            onChangeStatus={handleChangeStatus}
             onDelete={handleDelete}
           />
         )}

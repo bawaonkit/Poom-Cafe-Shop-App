@@ -295,3 +295,36 @@ legend {
 .add-drink {
   max-width: 32rem;
 }
+
+/* โหมดพนักงาน + สถานะออร์เดอร์ */
+.staff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+.staff-bar label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.staff-bar input {
+  width: 8rem;
+}
+.status {
+  font-weight: 600;
+}
+.status-pending { color: #8a6d3b; }
+.status-preparing { color: #1f5fa8; }
+.status-ready { color: #1e7a34; }
+.status-picked_up { color: #888; }
+.order-ready {
+  border-color: #1e7a34;
+  box-shadow: 0 0 0 2px rgba(30, 122, 52, 0.25);
+}
+.order-picked_up {
+  opacity: 0.6;
+}

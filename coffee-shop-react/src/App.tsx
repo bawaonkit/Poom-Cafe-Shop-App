@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { Drink, NewDrink } from './types';
-import { ApiError } from './services/http';
+import { ApiError, getStaffPin } from './services/http';
 import { createMenuItem, getMenu } from './services/menuApi';
 import { MenuPage } from './components/MenuPage';
 import { OrderPage } from './components/OrderPage';
 import { AddDrinkForm } from './components/AddDrinkForm';
+import { StaffBar } from './components/StaffBar';
 
 type LoadStatus = 'loading' | 'success' | 'error';
 
@@ -13,6 +14,7 @@ function App() {
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [message, setMessage] = useState('');
+  const [isStaff, setIsStaff] = useState(() => Boolean(getStaffPin()));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,8 +54,9 @@ function App() {
         <nav aria-label="เมนูหลัก">
           <a href="#menu-heading">เมนู</a>
           <a href="#order-heading">สั่งเครื่องดื่ม</a>
-          <a href="#add-drink-heading">เพิ่มเมนู</a>
+          {isStaff && <a href="#add-drink-heading">เพิ่มเมนู</a>}
         </nav>
+        <StaffBar isStaff={isStaff} onChange={setIsStaff} />
       </header>
       <main>
         {status === 'loading' && <p role="status">กำลังโหลดเมนู…</p>}
@@ -65,14 +68,16 @@ function App() {
         {status === 'success' && (
           <>
             <MenuPage drinks={drinks} />
-            <OrderPage drinks={drinks} />
+            <OrderPage drinks={drinks} isStaff={isStaff} />
+            {isStaff && (
             <section aria-labelledby="add-drink-heading" className="add-drink">
-              <h2 id="add-drink-heading">เพิ่มเมนูใหม่ (POST /api/menu)</h2>
+              <h2 id="add-drink-heading">เพิ่มเมนูใหม่ (พนักงาน)</h2>
               <AddDrinkForm onSubmit={handleAddDrink} />
               <p role="status" className="muted">
                 {message}
               </p>
             </section>
+            )}
           </>
         )}
       </main>
