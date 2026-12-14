@@ -232,3 +232,28 @@ POST /api/menu 400 2.2ms
 React: เปลี่ยน `id` / `menuId` จาก `number` เป็น `string` (ObjectId) และคิดยอดจาก `order.unitPrice` สั่ง Mint ลาเต้ร้อน 2 แก้วจากฟอร์ม → "รวม 110 บาท" และเห็นใน `GET /api/orders` ([ภาพ](screenshots/lab10-react-mongodb.png)); `npm run build` ผ่าน
 
 สิ่งที่คงเดิมจาก Lab 09: path, method, status code, รูป `{data}` และ problem JSON + `X-Request-Id` หน้า React จึงแก้แค่ type ของ id
+
+## Lab 11 — Security checklist
+
+เลือกแนวทาง **B: ยังไม่มี auth** เพราะ Poom Café เป็นแอปฝึก รันบน `127.0.0.1` ข้อมูลมีแค่เมนูกับชื่อเล่นลูกค้าในออร์เดอร์ ไม่มีรหัสผ่าน ไม่มีการจ่ายเงิน การทำ login ตอนนี้ต้องเก็บรหัสผ่านซึ่งเสี่ยงกว่าประโยชน์ที่ได้
+
+ความเสี่ยงที่ยอมรับไว้: ใครเรียก API ได้ก็เพิ่มเมนู แก้หรือลบออร์เดอร์ได้ ถ้าจะเปิดร้านจริงต้องทำก่อนอย่างแรกคือ ให้ `POST /api/menu` และ `PATCH/DELETE /api/orders` ใช้ได้เฉพาะพนักงานที่ login แล้ว (ลูกค้าแค่ดูเมนูและสั่ง)
+
+| ข้อ | สถานะ | หลักฐาน |
+|---|---|---|
+| ไม่มี `.env` ใน Git | ✅ | `git log --all --name-only` ไม่พบ `.env`; `.gitignore` ที่ราก repo มี `.env` และ `.env.*` |
+| มี `.env.example` | ✅ | `10-mongodb-coffee-api/.env.example` (placeholder `DB_USER:ENCODED_PASSWORD@YOUR_HOST`), `coffee-shop-react/.env.example` (`VITE_API_BASE_URL` ไม่ใช่ความลับ) |
+| ไม่ log password/token | ✅ | API log แค่ `method path status ms` ไม่ log body; `db.js` ไม่พิมพ์ `error.message` ของ driver เพราะอาจมี URI |
+| error ไม่ส่ง stack trace | ✅ | 500 ตอบแค่ `Internal server error` + requestId; test `500 hides internal error details` ยืนยันว่าไม่มีคำว่า `secret` / `private-host` |
+| validate input ทุก POST/PATCH | ✅ | ปฏิเสธ field แปลก (`isAdmin`, `nameKey`, `unitPrice`) → 422; ส่ง `{"$ne": ""}` แทนชื่อ → 422 (กัน NoSQL injection เพราะไม่ส่ง `req.body` ตรงเข้า MongoDB) |
+| client ตั้งราคาเองไม่ได้ | ✅ | `unitPrice` มาจากเมนูใน DB เท่านั้น PATCH ส่ง `unitPrice` มา → 422 |
+| ขนาด body | ✅ | `express.json({ limit: '100kb' })` เกิน → 413 |
+| CORS จำกัดตาม environment | ✅ | API ไม่ส่ง header CORS browser จึงยอมเฉพาะ origin เดียวกัน; dev ใช้ Vite proxy, deploy ใช้ nginx proxy (Lab 13) |
+| seed ไม่มีข้อมูลจริงของผู้ใช้ | ✅ | seed มีแค่เมนู 5 รายการ ไม่มีลูกค้า |
+
+ร่างคำตอบ oral defense:
+
+- Authentication = พิสูจน์ว่าเป็นใคร (login) · Authorization = คนนั้นทำอะไรได้ (ลูกค้าสั่งได้ แต่ลบออร์เดอร์คนอื่นไม่ได้)
+- API key ไม่ควรอยู่ frontend: ทุกอย่างใน bundle ของ Vite (รวม `VITE_*`) เปิดดูได้ใน DevTools
+- ถ้า commit `.env` ไปแล้ว: เปลี่ยนรหัสใน Atlas ทันทีก่อน แล้วค่อยลบไฟล์ เพราะยังอยู่ในประวัติ commit
+- คำอธิบายเมนูเขียนเอง ไม่คัดลอกจากเว็บร้านอื่น (ลิขสิทธิ์)
