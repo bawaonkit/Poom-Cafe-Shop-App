@@ -35,21 +35,22 @@ function fakeStore() {
   };
 }
 
+const PIN = 'test-pin-0000'; // ค่าทดสอบเท่านั้น ไม่ใช่ PIN จริงของร้าน (PIN จริงอยู่ใน .env)
 let server, base, store;
 before(async () => {
   store = fakeStore();
-  server = createApp({ store, staffPin: '2468' }).listen(0, '127.0.0.1');
+  server = createApp({ store, staffPin: PIN }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
 
-const send = (path, method, body, pin = '2468') => fetch(base + path, {
+const send = (path, method, body, pin = PIN) => fetch(base + path, {
   method,
   headers: { 'Content-Type': 'application/json', ...(pin && { 'X-Staff-Pin': pin }) },
   body: typeof body === 'string' ? body : JSON.stringify(body),
 });
-const del = (path, pin = '2468') => fetch(base + path, { method: 'DELETE', headers: pin ? { 'X-Staff-Pin': pin } : {} });
+const del = (path, pin = PIN) => fetch(base + path, { method: 'DELETE', headers: pin ? { 'X-Staff-Pin': pin } : {} });
 
 test('health + menu pagination + query validation', async () => {
   const health = await fetch(`${base}/health`);
@@ -108,7 +109,7 @@ test('staff PIN: customers can order, only staff can add menu / change status / 
   const drink = { name: 'Espresso', nameTh: 'เอสเปรสโซ', category: 'coffee', price: 40, description: 'เข้ม' };
   assert.equal((await send('/api/menu', 'POST', drink, null)).status, 401);
   assert.equal((await send('/api/menu', 'POST', drink, 'wrong')).status, 401);
-  assert.equal((await fetch(`${base}/api/staff/check`, { headers: { 'X-Staff-Pin': '2468' } })).status, 204);
+  assert.equal((await fetch(`${base}/api/staff/check`, { headers: { 'X-Staff-Pin': PIN } })).status, 204);
   assert.equal((await fetch(`${base}/api/staff/check`)).status, 401);
 
   const created = await send('/api/orders', 'POST', { customerName: 'Mint', menuId: oid(1), quantity: 1, temperature: 'hot' }, null);
