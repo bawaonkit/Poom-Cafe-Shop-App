@@ -1,62 +1,208 @@
 :root {
-  --coffee: #4b2e1e;
-  --coffee-light: #7a4b31;
-  --cream: #fbf6f0;
+  --coffee: #3f2618;
+  --coffee-light: #6b4029;
+  --caramel: #c8864a;
+  --caramel-soft: #f3e2cf;
+  --cream: #faf6f1;
   --card: #ffffff;
-  --border: #e3d5c8;
+  --border: #ebe1d6;
   --text: #2a1d15;
-  --muted: #6b5a4e;
+  --muted: #7a6a5e;
   --focus: #ffb703;
   --error: #b42318;
   --ok: #1a7f37;
-  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', sans-serif;
+  --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(63, 38, 24, 0.06);
+  --shadow: 0 1px 2px rgba(63, 38, 24, 0.05), 0 8px 24px -12px rgba(63, 38, 24, 0.18);
+  --heading: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif;
+  font-family: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.6;
   color: var(--text);
   background: var(--cream);
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
+}
+
 body {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--heading);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  color: var(--coffee);
+}
+
+/* ---------- Header ---------- */
 .site-header {
-  padding: 2rem 1rem;
-  background: var(--coffee);
-  color: white;
-  text-align: center;
+  background:
+    radial-gradient(1200px 400px at 85% -10%, rgba(200, 134, 74, 0.35), transparent 60%),
+    linear-gradient(160deg, #3f2618 0%, #2b190f 100%);
+  color: #fff;
 }
 
-.site-header h1 {
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(100% - 2rem, 1040px);
+  margin: 0 auto;
+  padding: 0.9rem 0;
+}
+
+.brand {
+  font-family: var(--heading);
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.site-header nav a {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.site-header nav a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.hero {
+  width: min(100% - 2rem, 1040px);
+  margin: 0 auto;
+  padding: 2.5rem 0 3.5rem;
+}
+
+.hero h1 {
   margin: 0;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  letter-spacing: -0.01em;
 }
 
+.hero p {
+  margin: 0.25rem 0 1.5rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1.1rem;
+}
+
+.hero-cta {
+  display: inline-block;
+  padding: 0.65rem 1.4rem;
+  border-radius: 999px;
+  background: var(--caramel);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.hero-cta:hover {
+  background: #d6955a;
+  transform: translateY(-1px);
+}
+
+/* ---------- Staff entry (ตั้งใจให้ไม่เด่น) ---------- */
+.staff-entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.staff-link {
+  padding: 0.25rem 0.5rem;
+  background: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+  border-radius: 6px;
+}
+
+.staff-link:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.staff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.staff-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.staff-popover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  gap: 0.6rem;
+  width: 14rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.3);
+  font-size: 0.9rem;
+}
+
+.staff-popover label {
+  font-weight: 500;
+}
+
+/* ---------- Layout ---------- */
 main {
-  width: min(100% - 2rem, 960px);
-  margin: 2rem auto;
+  width: min(100% - 2rem, 1040px);
+  margin: 2.5rem auto 4rem;
 }
 
 section {
-  margin-bottom: 2.5rem;
+  margin-bottom: 3.5rem;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.75rem;
-}
-
-.filters label {
-  flex: 1 1 16rem;
-}
-
+/* ---------- Form controls ---------- */
 label {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
 input,
@@ -64,43 +210,66 @@ select,
 textarea {
   display: block;
   width: 100%;
-  margin-top: 0.25rem;
-  padding: 0.6rem;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.8rem;
   font: inherit;
-  border: 1px solid #b9a493;
-  border-radius: 0.5rem;
-  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
   color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #d6c6b6;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--caramel);
+  box-shadow: 0 0 0 3px rgba(200, 134, 74, 0.18);
+  outline: none;
 }
 
 button {
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.1rem;
   font: inherit;
+  font-weight: 500;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: 10px;
   background: var(--coffee);
-  color: white;
+  color: #fff;
   cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
 }
 
 button:hover:not(:disabled) {
   background: var(--coffee-light);
 }
 
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .link-button {
   padding: 0;
   background: none;
-  color: var(--coffee-light);
-  text-decoration: underline;
+  color: var(--caramel);
+  font-weight: 500;
+  text-decoration: none;
 }
 
 .link-button:hover:not(:disabled) {
   background: none;
+  text-decoration: underline;
 }
 
 a:focus-visible,
@@ -112,8 +281,31 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* ---------- Menu ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.filters label {
+  flex: 1 1 16rem;
+}
+
+.filters button {
+  background: #fff;
+  color: var(--coffee);
+  border: 1px solid var(--border);
+}
+
+.filters button:hover:not(:disabled) {
+  background: var(--caramel-soft);
+}
+
 .count {
   color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .drink-grid {
@@ -122,36 +314,69 @@ textarea:focus-visible {
 }
 
 .drink-card {
-  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   background: var(--card);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.drink-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
 }
 
 .drink-card h3 {
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
   color: var(--coffee);
 }
 
+.drink-card p {
+  margin: 0 0 0.75rem;
+}
+
+.drink-card p strong {
+  float: right;
+  font-family: var(--heading);
+  font-size: 1.1rem;
+  color: var(--caramel);
+}
+
+.drink-card .link-button {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 0.9rem;
+}
+
 .en {
+  display: block;
+  font-family: 'Noto Sans Thai', system-ui, sans-serif;
   font-weight: 400;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 
 .badge {
   display: inline-block;
-  padding: 0.1rem 0.6rem;
+  padding: 0.1rem 0.65rem;
   border-radius: 999px;
-  background: #f1e4d8;
-  color: var(--coffee);
-  font-size: 0.85rem;
+  background: var(--caramel-soft);
+  color: var(--coffee-light);
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .empty {
-  padding: 1rem;
+  padding: 1.5rem;
   border: 1px dashed var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   color: var(--muted);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.5);
 }
 
 @media (min-width: 720px) {
@@ -166,17 +391,6 @@ textarea:focus-visible {
   }
 }
 
-.site-header nav {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 0.75rem;
-}
-
-.site-header nav a {
-  color: white;
-}
-
 .muted {
   color: var(--muted);
 }
@@ -184,35 +398,44 @@ textarea:focus-visible {
 .error,
 .field-error {
   color: var(--error);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .field-error {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
+/* ---------- Orders ---------- */
 .order-layout {
   display: grid;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .order-form {
   display: grid;
-  gap: 0.5rem;
-  padding: 1rem;
+  gap: 0.75rem;
+  padding: 1.5rem;
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   background: var(--card);
+  box-shadow: var(--shadow);
 }
 
-.order-form button {
+.order-form button[type='submit'] {
   margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: var(--caramel);
+}
+
+.order-form button[type='submit']:hover:not(:disabled) {
+  background: #b5763c;
 }
 
 .order-list {
   display: grid;
   gap: 0.75rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -220,22 +443,43 @@ textarea:focus-visible {
 .order-item {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.9rem 1.1rem;
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-left: 4px solid #e0c9a6;
+  border-radius: 12px;
   background: var(--card);
+  box-shadow: var(--shadow-sm);
 }
 
 .order-actions {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.35rem;
   align-items: center;
 }
 
 .order-actions button {
-  min-width: 2.5rem;
+  min-width: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+  background: #fff;
+  color: var(--coffee);
+  border: 1px solid var(--border);
+}
+
+.order-actions button:hover:not(:disabled) {
+  background: var(--caramel-soft);
+}
+
+.order-actions button.danger {
+  color: var(--error);
+  border-color: #f1c6c2;
+}
+
+.order-actions button.danger:hover:not(:disabled) {
+  background: #fdecea;
 }
 
 button.danger {
@@ -245,18 +489,21 @@ button.danger {
 @media (min-width: 860px) {
   .order-layout {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
   }
 }
 
 fieldset {
-  margin: 0.5rem 0 0;
-  padding: 0.5rem 0.75rem;
+  margin: 0.25rem 0 0;
+  padding: 0.6rem 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 10px;
 }
 
 legend {
-  font-weight: 600;
+  padding: 0 0.3rem;
+  font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .radio {
@@ -271,10 +518,12 @@ legend {
   display: inline;
   width: auto;
   margin: 0;
+  accent-color: var(--caramel);
 }
 
 .inline-filter {
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  max-width: 16rem;
 }
 
 .badge-hot {
@@ -293,38 +542,43 @@ legend {
 }
 
 .add-drink {
-  max-width: 32rem;
+  max-width: 34rem;
 }
 
-/* โหมดพนักงาน + สถานะออร์เดอร์ */
-.staff-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.75rem;
-  font-size: 0.9rem;
-}
-.staff-bar label {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-.staff-bar input {
-  width: 8rem;
-}
 .status {
   font-weight: 600;
 }
-.status-pending { color: #8a6d3b; }
+.status-pending { color: #a0701c; }
 .status-preparing { color: #1f5fa8; }
 .status-ready { color: #1e7a34; }
 .status-picked_up { color: #888; }
+
+.order-pending { border-left-color: #e6b450; }
+.order-preparing { border-left-color: #5b8fd6; }
 .order-ready {
-  border-color: #1e7a34;
-  box-shadow: 0 0 0 2px rgba(30, 122, 52, 0.25);
+  border-left-color: #1e7a34;
+  box-shadow: 0 0 0 2px rgba(30, 122, 52, 0.18);
 }
 .order-picked_up {
+  border-left-color: #ccc;
   opacity: 0.6;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+  .site-header nav {
+    order: 3;
+    width: 100%;
+    margin-right: 0;
+  }
+  .staff-entry {
+    margin-left: auto;
+  }
+  .hero {
+    padding: 1.5rem 0 2.5rem;
+  }
 }

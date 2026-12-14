@@ -49,14 +49,24 @@ function App() {
   return (
     <>
       <header className="site-header">
-        <h1>Poom Café</h1>
-        <p>ร้านกาแฟเล็ก ๆ สำหรับคนเรียนหนัก</p>
-        <nav aria-label="เมนูหลัก">
-          <a href="#menu-heading">เมนู</a>
-          <a href="#order-heading">สั่งเครื่องดื่ม</a>
-          {isStaff && <a href="#add-drink-heading">เพิ่มเมนู</a>}
-        </nav>
-        <StaffBar isStaff={isStaff} onChange={setIsStaff} />
+        <div className="topbar">
+          <a href="#top" className="brand">
+            <span aria-hidden="true">☕</span> Poom Café
+          </a>
+          <nav aria-label="เมนูหลัก">
+            <a href="#menu-heading">เมนู</a>
+            <a href="#order-heading">สั่งเครื่องดื่ม</a>
+            {isStaff && <a href="#add-drink-heading">เพิ่มเมนู</a>}
+          </nav>
+          <StaffBar isStaff={isStaff} onChange={setIsStaff} />
+        </div>
+        <div className="hero" id="top">
+          <h1>Poom Café</h1>
+          <p>ร้านกาแฟเล็ก ๆ สำหรับคนเรียนหนัก</p>
+          <a href="#order-heading" className="hero-cta">
+            สั่งเครื่องดื่มเลย
+          </a>
+        </div>
       </header>
       <main>
         {status === 'loading' && <p role="status">กำลังโหลดเมนู…</p>}
