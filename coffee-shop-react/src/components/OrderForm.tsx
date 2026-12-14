@@ -9,7 +9,7 @@ type OrderFormProps = {
 
 const emptyForm = { customerName: '', menuId: '', quantity: '1', temperature: '', comment: '' };
 
-export function validateOrder(values: typeof emptyForm, drinks: Drink[]): FieldErrors {
+function validateOrder(values: typeof emptyForm, drinks: Drink[]): FieldErrors {
   const errors: FieldErrors = {};
   if (values.customerName.trim().length < 2) errors.customerName = ['กรอกชื่ออย่างน้อย 2 ตัวอักษร'];
   if (!drinks.some(drink => drink.id === values.menuId)) errors.menuId = ['กรุณาเลือกเครื่องดื่ม'];
