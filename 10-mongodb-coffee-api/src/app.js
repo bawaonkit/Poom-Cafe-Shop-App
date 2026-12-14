@@ -83,10 +83,10 @@ export function createApp({ store = createStore(), staffPin = process.env.STAFF_
   const app = express();
   if (staffPin === 'change-me') staffPin = undefined; // ค่าตัวอย่างจาก .env.example ใช้จริงไม่ได้
   if (!staffPin && process.env.NODE_ENV !== 'test') {
-    console.warn('STAFF_PIN is not set: staff-only actions (add menu, edit/delete orders) will be refused.');
+    console.warn('STAFF_PIN is not set: staff-only actions (add menu, edit price, edit/delete orders) will be refused.');
   }
 
-  // ลูกค้า: ดูเมนู สั่ง และดูสถานะได้ · พนักงาน (ส่ง header X-Staff-Pin): เพิ่มเมนู แก้/ลบออร์เดอร์
+  // ลูกค้า: ดูเมนู สั่ง และดูสถานะได้ · พนักงาน (ส่ง header X-Staff-Pin): เพิ่มเมนู แก้ราคา แก้/ลบออร์เดอร์
   function staffOnly(req, res, next) {
     if (!pinMatches(req.get('X-Staff-Pin'), staffPin)) return problem(res, 401, 'Staff PIN required');
     next();
