@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Create API .env for CI (local CI database, not a secret)
-        run: printf 'MONGODB_URI=%s\nPORT=3001\n' "$MONGODB_URI" > 10-mongodb-coffee-api/.env
+        run: printf 'MONGODB_URI=%s\nPORT=3001\nSTAFF_PIN=ci-only-pin\n' "$MONGODB_URI" > 10-mongodb-coffee-api/.env
       - run: npm ci
       - run: npm run install:all
       - run: npm test

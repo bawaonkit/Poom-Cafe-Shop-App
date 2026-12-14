@@ -11,12 +11,14 @@ Browser ──> web :8080 (nginx) ──/api──> api :3001 (Express) ──> 
 ต้องมี Docker Desktop หรือ Docker Engine (ตรวจด้วย `docker info` และ `docker compose version`)
 
 ```bash
-cp .env.example .env        # ที่ราก repo; ค่าในไฟล์นี้ไม่ใช่ความลับ
+cp .env.example .env        # ที่ราก repo แล้วแก้ STAFF_PIN (ห้าม commit .env)
 ```
 
 ไม่ต้อง `npm install` เอง: Dockerfile รัน `npm ci` ในกล่องให้
 
 ## 2. Start
+
+ทางลัด: `npm run shop` ทำสองบรรทัดนี้ให้ (และเช็กว่าตั้ง STAFF_PIN แล้ว)
 
 ```bash
 docker compose -f infra/docker-compose.yml --env-file .env up -d --build --wait
@@ -40,6 +42,7 @@ docker compose -f infra/docker-compose.yml exec api node scripts/seed.js   # ค
 | ชื่อ | ใช้ที่ | ค่าเริ่มต้น | ลับไหม |
 |---|---|---|---|
 | `MONGODB_URI` | api | `mongodb://db:27017/poom_cafe` (กล่อง db) | **ลับ** ถ้าเป็น Atlas จริง ใส่ใน `.env` เท่านั้น |
+| `STAFF_PIN` | api | ไม่มี (ต้องตั้ง ไม่งั้น compose ไม่ยอมเริ่ม) | **ลับ** ใส่ใน `.env` เท่านั้น |
 | `PORT` | api | 3001 | ไม่ |
 | `HOST` | api | `0.0.0.0` ในกล่อง (`127.0.0.1` ตอนรันบนเครื่อง) | ไม่ |
 | `API_PORT`, `WEB_PORT` | compose | 3001, 8080 | ไม่ |

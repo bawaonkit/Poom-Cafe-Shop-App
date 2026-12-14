@@ -26,8 +26,9 @@
 | `quantity` | Number | ✓ | จำนวนเต็ม 1–10 | ✓ | ไม่ |
 | `temperature` | String | ✓ | `hot` / `iced` / `frappe` (Lab 08) | ✓ | ไม่ |
 | `comment` | String | | trim, ค่าเริ่มต้น `""` | ✓ | ไม่ |
+| `status` | String | ✓ | `pending` / `preparing` / `ready` / `picked_up` ค่าเริ่มต้น `pending` เปลี่ยนได้เฉพาะพนักงาน | ✓ | ไม่ |
 | `createdAt`, `updatedAt` | Date | อัตโนมัติ | | ✓ (ISO string) | ไม่ |
 
 ความสัมพันธ์: เมนู 1 รายการ → ออร์เดอร์ `0..*` (reference `menuId`) · ยอดเงิน = `unitPrice × quantity`
 
-ค่าลับที่ไม่อยู่ในฐานข้อมูลแต่ต้องระวัง: `MONGODB_URI` อยู่ใน `10-mongodb-coffee-api/.env` เท่านั้น
+ค่าลับที่ไม่อยู่ในฐานข้อมูลแต่ต้องระวัง: `MONGODB_URI` และ `STAFF_PIN` อยู่ในไฟล์ `.env` เท่านั้น (ไม่ commit) PIN ไม่ถูกเก็บในฐานข้อมูล

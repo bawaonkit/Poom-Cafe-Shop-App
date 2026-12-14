@@ -1,5 +1,5 @@
-# รันทั้งร้านด้วยคำสั่งเดียว (จากราก repo):
-#   docker compose -f infra/docker-compose.yml --env-file .env up -d --build --wait
+# เปิดร้านด้วยคำสั่งเดียว (จากราก repo):  npm run shop
+# (เบื้องหลังคือ docker compose -f infra/docker-compose.yml --env-file .env up -d --build --wait แล้ว seed เมนู)
 name: poom-cafe
 
 services:
@@ -20,6 +20,7 @@ services:
       MONGODB_URI: ${MONGODB_URI:-mongodb://db:27017/poom_cafe}
       PORT: 3001
       HOST: 0.0.0.0
+      STAFF_PIN: ${STAFF_PIN:?ตั้ง STAFF_PIN ในไฟล์ .env ที่ราก repo ก่อน}
     ports:
       - "127.0.0.1:${API_PORT:-3001}:3001"
     depends_on:

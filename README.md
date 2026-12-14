@@ -19,7 +19,24 @@
 | `docs/Outline.md`, `docs/DataDictionary.md` | 16 | demo script, oral defense, data dictionary |
 | `docs/ReasoningTrace.md` | ทุก lab | test case และหลักฐานของ Lab 01–15 (Lab 11 security, Lab 15 performance อยู่ในไฟล์นี้) |
 
-## วิธีรัน
+## เปิดร้านจริง (คำสั่งเดียว)
+
+ต้องมี Docker Desktop เปิดอยู่ แล้วที่ราก repo:
+
+```bash
+cp .env.example .env     # แก้ STAFF_PIN เป็นเลขของร้าน (ห้าม commit .env)
+npm run shop             # build + เปิด db/api/web + ใส่เมนูเริ่มต้น
+```
+
+เปิด http://localhost:8080
+- **ลูกค้า**: ดูเมนู สั่งเครื่องดื่ม เห็นสถานะออร์เดอร์ (รอทำ → กำลังทำ → เสร็จแล้ว รับได้เลย → รับแล้ว) หน้าจอรีเฟรชเองทุก 15 วินาที
+- **พนักงาน**: ใส่ PIN ที่หัวเว็บ จะเห็นปุ่มเลื่อนสถานะ แก้จำนวน ลบออร์เดอร์ และเพิ่มเมนู
+
+ปิดร้าน `npm run shop:stop` (ข้อมูลยังอยู่) · ดู log `npm run shop:logs`
+
+![โหมดพนักงาน](docs/screenshots/staff-mode.png)
+
+## วิธีรัน (ทีละ lab)
 
 Lab 01–04: เปิด `index.html` ใน browser
 
@@ -33,7 +50,7 @@ Lab 10 (แอปเต็ม): เปิดสอง terminal
 
 ```bash
 cd 10-mongodb-coffee-api && npm ci
-cp .env.example .env            # ใส่ URI Atlas ของตัวเอง หรือใช้ Docker: npm run db:up
+cp .env.example .env            # ใส่ URI Atlas ของตัวเอง (หรือ npm run db:up) และ STAFF_PIN
 npm run db:check && npm run seed
 npm run dev                     # API ที่ port 3001
 
@@ -58,14 +75,14 @@ npm run smoke      # ตรวจ 5 ข้อ ต้องผ่านทั้�
 ## Handoff
 
 Known limitations:
-- ยังไม่มี login: ใครเรียก API ได้ก็เพิ่มเมนู แก้หรือลบออร์เดอร์ได้ (รันบน 127.0.0.1 เท่านั้น)
-- ออร์เดอร์ยังไม่มีสถานะ (รอทำ / ทำเสร็จ / รับแล้ว) และหน้าเว็บแสดงแค่ 50 ออร์เดอร์ล่าสุด
+- พนักงานใช้ PIN เดียวร่วมกัน (header `X-Staff-Pin`) ยังไม่มีบัญชีแยกรายคน และไม่มีการจำกัดจำนวนครั้งที่เดา PIN ผิด
+- หน้าเว็บแสดงแค่ 50 ออร์เดอร์ล่าสุด และยังไม่มีระบบจ่ายเงิน
 - ยังไม่ deploy ขึ้น cloud จริง ซ้อมด้วย Docker Compose บนเครื่อง
 - React ตั้งแต่ Lab 10 ใช้ id แบบ ObjectId จึงใช้คู่กับ `09-express-coffee-api` ไม่ได้แล้ว
 
 If continuing this project:
-1. ทำ login พนักงาน แล้วป้องกัน `POST /api/menu`, `PATCH/DELETE /api/orders`
-2. เพิ่ม field `status` ให้ออร์เดอร์ และหน้าจอบาริสต้าที่กดเปลี่ยนสถานะได้
+1. เปลี่ยน PIN ร่วมเป็นบัญชีพนักงานรายคน + จำกัดการเดา PIN (rate limit)
+2. ซ่อนออร์เดอร์ที่ "รับแล้ว" เกิน 1 ชั่วโมง และสรุปยอดขายรายวัน
 3. Deploy compose ใน `infra/` ขึ้น VM/cloud และใช้ Atlas แทนกล่อง db
 
 ## Reflection

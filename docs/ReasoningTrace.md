@@ -351,7 +351,7 @@ Verification: 121 ออร์เดอร์ → ได้ 50 รายกา�
 Lesson: list ที่โตตามเวลา (ออร์เดอร์, log) ต้องมี limit ตั้งแต่แรก
 ```
 
-Sustainability ในเว็บเล็ก ๆ: ส่งข้อมูลเท่าที่หน้าจอใช้, ไม่ poll API ซ้ำ ๆ, ไม่ใส่รูปใหญ่ ทำให้ใช้ bandwidth/CPU น้อยทั้งฝั่ง server และมือถือลูกค้า
+Sustainability ในเว็บเล็ก ๆ: ส่งข้อมูลเท่าที่หน้าจอใช้, รีเฟรชออร์เดอร์ทุก 15 วินาทีเฉพาะตอนแท็บเปิดอยู่ (ไม่ poll ตอนซ่อนแท็บ), ไม่ใส่รูปใหญ่ ทำให้ใช้ bandwidth/CPU น้อยทั้งฝั่ง server และมือถือลูกค้า
 
 Final polish checklist:
 
@@ -365,3 +365,23 @@ Final polish checklist:
 [x] smoke test ผ่าน 5/5
 [x] demo script พร้อม (docs/Outline.md)
 ```
+
+## หลัง Lab 16: ทำให้ใช้งานในร้านได้จริง
+
+```text
+Problem: ลูกค้าเปิดเว็บแล้วกดลบออร์เดอร์คนอื่นหรือเพิ่มเมนูได้ และไม่รู้ว่ากาแฟเสร็จหรือยัง
+Decision:
+  1. ออร์เดอร์มี status: pending -> preparing -> ready -> picked_up (ค่าเริ่มต้น pending)
+  2. งานของพนักงาน (เพิ่มเมนู, แก้/ลบ/เปลี่ยนสถานะออร์เดอร์) ต้องส่ง X-Staff-Pin ตรงกับ STAFF_PIN
+     - เทียบ PIN ด้วย timingSafeEqual บน sha256 (ไม่รั่วเวลาเทียบ), ค่า change-me ใช้ไม่ได้
+     - PIN อยู่ใน .env เท่านั้น ฝั่งเว็บเก็บใน sessionStorage (ปิดแท็บ = ออกจากโหมดพนักงาน)
+  3. React ซ่อนปุ่มของพนักงานจากลูกค้า แต่ตัวที่กันจริงคือ API (ซ่อนปุ่มอย่างเดียวไม่ปลอดภัย)
+  4. npm run shop = เช็ก .env + Docker -> compose up -> seed เมนู -> บอก URL
+Verification:
+  - unit test 10/10 (ใหม่: 401 ไม่มี/ผิด PIN, เปลี่ยนสถานะ, status ผิด 422, change-me ใช้ไม่ได้), integration 1/1, smoke 5/5
+  - ผ่าน nginx :8080: PATCH ไม่มี PIN -> 401, มี PIN -> 200 status ready, DELETE -> 204
+  - browser: ลูกค้าไม่เห็นปุ่มลบ/เพิ่มเมนู, PIN ผิดขึ้น "PIN ไม่ถูกต้อง", PIN ถูกเลื่อนสถานะได้ (docs/screenshots/staff-mode.png)
+  - npm run shop: ไม่มี .env หรือ PIN = change-me -> หยุดพร้อมบอกวิธีแก้
+Lesson: ซ่อนปุ่มคือ UX ส่วนกันคนคือหน้าที่ของ server
+```
+

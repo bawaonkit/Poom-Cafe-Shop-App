@@ -8,7 +8,10 @@
     "build": "npm run build --prefix coffee-shop-react",
     "test": "npm test --prefix 10-mongodb-coffee-api && npm test --prefix 09-express-coffee-api",
     "seed": "npm run seed --prefix 10-mongodb-coffee-api",
-    "smoke": "node scripts/smoke-test.js"
+    "smoke": "node scripts/smoke-test.js",
+    "shop": "node scripts/open-shop.js",
+    "shop:stop": "docker compose -f infra/docker-compose.yml --env-file .env stop",
+    "shop:logs": "docker compose -f infra/docker-compose.yml --env-file .env logs --tail 50"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
