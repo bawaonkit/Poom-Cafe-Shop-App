@@ -156,7 +156,7 @@ export function createApp({ store = createStore(), staffPin = process.env.STAFF_
     res.json({ data: item });
   });
 
-  // Lab 15: ไม่ส่งออร์เดอร์ทั้งหมดในครั้งเดียว (ร้านเปิดนานออร์เดอร์จะโตไม่หยุด) ส่งล่าสุด 50 รายการเป็นค่าเริ่มต้น
+  // แบ่งหน้า: ไม่ส่งออร์เดอร์ทั้งหมดในครั้งเดียว (ร้านเปิดนานออร์เดอร์จะโตไม่หยุด) ส่งล่าสุด 50 รายการเป็นค่าเริ่มต้น
   app.get('/api/orders', async (req, res) => {
     const { limit, offset, errors } = readPage(req.query, 50);
     if (errors) return problem(res, 422, 'Invalid query', errors);

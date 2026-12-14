@@ -7,7 +7,7 @@ try {
   await connectDatabase();
   await MenuItem.init(); // สร้าง unique index ก่อนรับคำขอ
   const port = Number(process.env.PORT ?? 3001);
-  // HOST: บนเครื่องใช้ 127.0.0.1; ใน container ต้องเป็น 0.0.0.0 ให้ container อื่นเรียกได้
+  // ฟังที่ 127.0.0.1 (เข้าได้เฉพาะเครื่องนี้) เปลี่ยนได้ด้วยตัวแปร HOST
   createApp().listen(port, process.env.HOST ?? '127.0.0.1', () => {
     console.log(`Poom Café API (MongoDB) on http://localhost:${port}`);
   });
