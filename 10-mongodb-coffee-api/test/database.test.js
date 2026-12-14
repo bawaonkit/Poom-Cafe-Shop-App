@@ -39,7 +39,8 @@ test('menu + order round trip through MongoDB, unique name, price snapshot', { s
   const { data: order } = await created.json();
 
   await MenuItem.updateOne({ _id: latte.data.id }, { price: 60 });
-  const list = await (await fetch(`${base}/api/orders`)).json();
+  const list = await (await fetch(`${base}/api/orders?limit=5`)).json();
+  assert.equal(list.pagination.total, 1);
   assert.equal(list.data.find(o => o.id === order.id).unitPrice, 55);
 
   assert.equal((await fetch(`${base}/api/orders/${order.id}`, { method: 'DELETE' })).status, 204);

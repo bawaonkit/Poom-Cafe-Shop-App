@@ -325,3 +325,43 @@ Container แก้ "เครื่องฉันรันได้": ทุ�
 Entry ที่ยังไม่ควร RAG-ready เต็มที่: LJ-001 เพราะ Verification แค่ "เปิด index.html และ git status" ไม่มีผลที่วัดได้ คนอื่นเอาไปใช้ซ้ำยาก
 
 Verification ต่างจาก Outcome: outcome = "ทำเสร็จแล้ว" ส่วน verification = "พิสูจน์อย่างไรว่าใช้ได้" เช่น LJ-012 บอกว่าปิด DB แล้ว smoke ขึ้น FAIL จริง
+
+## Lab 15 — Performance, resource use และ final polish
+
+วัดด้วย `curl -w "%{size_download} %{time_total}"` กับ MongoDB ใน Docker และ `npm run build`
+
+| สิ่งที่ตรวจ | วัดได้ | ตัดสิน |
+|---|---|---|
+| `GET /api/menu?limit=20` | 1,392 B, < 30 ms | พอดี: เมนูมีไม่กี่รายการ และ API จำกัด `limit ≤ 100` |
+| `GET /api/orders` เมื่อมี 121 ออร์เดอร์ | **เดิมส่งทั้งหมด ~28 KB** (121 × ~234 B) และจะโตไม่หยุด | แก้: ส่งล่าสุด 50 รายการเป็นค่าเริ่มต้น → 11,730 B (ลด ~59%) |
+| field ที่ส่งออก | `toApiMenuItem` / `toApiOrder` ไม่ส่ง `_id`, `__v`, `nameKey` | ผ่าน |
+| JS bundle | 233 KB (gzip 73 KB) + CSS 3 KB | ส่วนใหญ่คือ React ไม่มีรูปใหญ่ |
+| asset ที่ไม่ได้ใช้ | `public/icons.svg` (5 KB) เหลือจาก template ของ Vite ไม่มีไฟล์ไหนเรียกใช้ | ลบได้ (ยังไม่ลบ ให้ Poom ตัดสินใจ) |
+| เรียก API ซ้ำ | เมนูโหลดครั้งเดียวใน `App`, ออร์เดอร์ครั้งเดียวใน `OrderPage`; เพิ่ม/แก้/ลบแล้วอัปเดต state จากคำตอบ ไม่โหลดใหม่ทั้งหมด | ผ่าน |
+| loading / error / empty | มีครบตั้งแต่ Lab 07 (`กำลังโหลด…`, ข้อความ error, `ยังไม่มีออร์เดอร์`, empty ของตัวกรอง) | ผ่าน |
+| responsive / accessibility | grid 1 → 2 → 3 คอลัมน์, label ครบ, `aria-invalid`, `role="status"` | ผ่าน |
+
+Resource note:
+
+```text
+Workflow: เปิดหน้าสั่งเครื่องดื่มหลังร้านเปิดมานาน (121 ออร์เดอร์)
+Observed: GET /api/orders ส่งทุกออร์เดอร์ ~28 KB และจะใหญ่ขึ้นทุกแก้วที่ขาย
+Decision: เพิ่ม limit/offset ให้ /api/orders (ค่าเริ่มต้น 50 ล่าสุด, สูงสุด 100) พร้อม pagination.total
+Verification: 121 ออร์เดอร์ → ได้ 50 รายการ 11,730 B, total 121; ?limit=101 → 422; unit test 8/8, integration test ผ่าน; หน้าเว็บยังแสดงออร์เดอร์ได้
+Lesson: list ที่โตตามเวลา (ออร์เดอร์, log) ต้องมี limit ตั้งแต่แรก
+```
+
+Sustainability ในเว็บเล็ก ๆ: ส่งข้อมูลเท่าที่หน้าจอใช้, ไม่ poll API ซ้ำ ๆ, ไม่ใส่รูปใหญ่ ทำให้ใช้ bandwidth/CPU น้อยทั้งฝั่ง server และมือถือลูกค้า
+
+Final polish checklist:
+
+```text
+[x] README ตรงกับวิธีรันจริง (ทดลองบน clone ใหม่แล้ว)
+[x] screenshots พร้อม (docs/screenshots/)
+[x] API contract update แล้ว (ตาราง Lab 10 + README ของ 10-mongodb-coffee-api)
+[x] DataDictionary update แล้ว (docs/DataDictionary.md)
+[x] ไม่มี .env หรือ secret
+[x] build ผ่าน
+[x] smoke test ผ่าน 5/5
+[x] demo script พร้อม (docs/Outline.md)
+```

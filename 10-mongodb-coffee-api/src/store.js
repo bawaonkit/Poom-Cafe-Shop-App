@@ -30,9 +30,13 @@ export function createStore() {
       const doc = await MenuItem.create({ ...input, nameKey: input.name.toLowerCase() });
       return toApiMenuItem(doc);
     },
-    async listOrders() {
-      const docs = await Order.find().sort({ createdAt: 1 });
-      return docs.map(toApiOrder);
+    async listOrders({ limit, offset }) {
+      // ดึงล่าสุดก่อน แล้วกลับลำดับให้เก่า → ใหม่ เหมือนเดิมบนหน้าเว็บ
+      const [docs, total] = await Promise.all([
+        Order.find().sort({ createdAt: -1, _id: -1 }).skip(offset).limit(limit),
+        Order.countDocuments(),
+      ]);
+      return { items: docs.reverse().map(toApiOrder), total };
     },
     async insertOrder(input) {
       return toApiOrder(await Order.create(input));

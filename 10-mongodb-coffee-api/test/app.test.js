@@ -22,7 +22,7 @@ function fakeStore() {
       if (menu.some(m => m.name.toLowerCase() === input.name.toLowerCase())) throw Object.assign(new Error('dup'), { code: 11000 });
       const item = { id: oid(next++), ...input }; menu.push(item); return item;
     },
-    async listOrders() { return orders; },
+    async listOrders({ limit, offset }) { return { items: orders.slice(offset, offset + limit), total: orders.length }; },
     async insertOrder(input) { const o = { id: oid(next++), ...input }; orders.push(o); return o; },
     async updateOrder(id, changes) { const o = orders.find(x => x.id === id); return o ? Object.assign(o, changes) : null; },
     async removeOrder(id) { const i = orders.findIndex(x => x.id === id); if (i < 0) return false; orders.splice(i, 1); return true; },
@@ -93,6 +93,12 @@ test('orders: snapshot unitPrice, CRUD 201/200/204/404, NoSQL operator rejected'
   assert.equal(missingMenu.status, 422);
   const injection = await send('/api/orders', 'POST', { customerName: { $ne: '' }, menuId: { $gt: '' }, quantity: 1, temperature: 'hot' });
   assert.equal(injection.status, 422);
+});
+
+test('orders list is paginated (default 50, max 100)', async () => {
+  const body = await (await fetch(`${base}/api/orders`)).json();
+  assert.equal(body.pagination.limit, 50);
+  assert.equal((await fetch(`${base}/api/orders?limit=101`)).status, 422);
 });
 
 test('500 hides internal error details', async () => {

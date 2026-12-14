@@ -81,13 +81,19 @@ export function createApp({ store = createStore() } = {}) {
 
   app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'poom-cafe-api' }));
 
-  app.get('/api/menu', async (req, res) => {
+  // อ่าน limit/offset จาก query; ผิด → คืน errors (ใช้ทั้งเมนูและออร์เดอร์)
+  function readPage(query, defaultLimit) {
     const errors = {};
-    const limit = req.query.limit === undefined ? 20 : parseInteger(String(req.query.limit));
-    const offset = req.query.offset === undefined ? 0 : parseInteger(String(req.query.offset));
+    const limit = query.limit === undefined ? defaultLimit : parseInteger(String(query.limit));
+    const offset = query.offset === undefined ? 0 : parseInteger(String(query.offset));
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) errors.limit = ['Use an integer from 1 to 100'];
     if (!Number.isSafeInteger(offset)) errors.offset = ['Use an integer of 0 or more'];
-    if (Object.keys(errors).length) return problem(res, 422, 'Invalid query', errors);
+    return Object.keys(errors).length ? { errors } : { limit, offset };
+  }
+
+  app.get('/api/menu', async (req, res) => {
+    const { limit, offset, errors } = readPage(req.query, 20);
+    if (errors) return problem(res, 422, 'Invalid query', errors);
     const { items, total } = await store.listMenu({ limit, offset });
     res.json({ data: items, pagination: { limit, offset, total } });
   });
@@ -111,8 +117,12 @@ export function createApp({ store = createStore() } = {}) {
     res.status(201).location(`/api/menu/${item.id}`).json({ data: item });
   });
 
-  app.get('/api/orders', async (_req, res) => {
-    res.json({ data: await store.listOrders() });
+  // Lab 15: ไม่ส่งออร์เดอร์ทั้งหมดในครั้งเดียว (ร้านเปิดนานออร์เดอร์จะโตไม่หยุด) ส่งล่าสุด 50 รายการเป็นค่าเริ่มต้น
+  app.get('/api/orders', async (req, res) => {
+    const { limit, offset, errors } = readPage(req.query, 50);
+    if (errors) return problem(res, 422, 'Invalid query', errors);
+    const { items, total } = await store.listOrders({ limit, offset });
+    res.json({ data: items, pagination: { limit, offset, total } });
   });
 
   app.post('/api/orders', async (req, res) => {
