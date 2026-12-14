@@ -1,0 +1,16 @@
+{
+  "name": "poom-cafe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:all": "npm ci --prefix 10-mongodb-coffee-api && npm ci --prefix coffee-shop-react && npm ci --prefix 09-express-coffee-api",
+    "dev": "concurrently -n api,web \"npm run dev --prefix 10-mongodb-coffee-api\" \"npm run dev --prefix coffee-shop-react\"",
+    "build": "npm run build --prefix coffee-shop-react",
+    "test": "npm test --prefix 10-mongodb-coffee-api && npm test --prefix 09-express-coffee-api",
+    "seed": "npm run seed --prefix 10-mongodb-coffee-api",
+    "smoke": "node scripts/smoke-test.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

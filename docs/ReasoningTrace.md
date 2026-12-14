@@ -257,3 +257,38 @@ React: เปลี่ยน `id` / `menuId` จาก `number` เป็น `st
 - API key ไม่ควรอยู่ frontend: ทุกอย่างใน bundle ของ Vite (รวม `VITE_*`) เปิดดูได้ใน DevTools
 - ถ้า commit `.env` ไปแล้ว: เปลี่ยนรหัสใน Atlas ทันทีก่อน แล้วค่อยลบไฟล์ เพราะยังอยู่ในประวัติ commit
 - คำอธิบายเมนูเขียนเอง ไม่คัดลอกจากเว็บร้านอื่น (ลิขสิทธิ์)
+
+## Lab 12 — Scripts, smoke test, Git workflow และ CI
+
+npm scripts ที่ราก repo (ใช้ `--prefix` เพราะแต่ละโฟลเดอร์มี `package-lock.json` ของตัวเอง):
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `npm run install:all` | `npm ci` ใน API Lab 10, React และ API Lab 09 |
+| `npm run dev` | เปิด API (3001) และ React (5173) พร้อมกันด้วย `concurrently` |
+| `npm run build` | build React (`tsc -b && vite build`) |
+| `npm test` | unit test ของ Lab 10 (7) และ Lab 09 (6) |
+| `npm run seed` | ใส่เมนู 5 รายการ |
+| `npm run smoke` | smoke test ด้านล่าง |
+
+Smoke test (`scripts/smoke-test.js`) เปิด API จริงที่ port 3101 แล้วตรวจ 5 ข้อ:
+
+```text
+PASS  backend start + GET /health
+PASS  GET /api/menu  (status 200, 5 drinks)
+PASS  invalid POST (broken JSON) -> 400  (status 400)
+PASS  invalid POST (bad fields) -> 422  (status 422)
+PASS  frontend build  (exit 0)
+
+All 5 smoke checks passed
+```
+
+ทดลองให้พัง: `npm run db:stop` แล้วรัน smoke → `FAIL backend start + GET /health (API did not start: check MongoDB is running and 10-mongodb-coffee-api/.env)` exit code 1
+
+Smoke test ต่างจาก unit test: unit test ลองทีละชิ้นด้วย store ปลอม (ไม่ต้องมี DB, เร็ว) ส่วน smoke test เปิดของจริงทั้งก้อน ดูแค่ว่า "ร้านเปิดได้ และงานพื้นฐานไม่พัง"
+
+CI (`.github/workflows/ci.yml`): ทุก push/PR GitHub Actions เปิด MongoDB ชั่วคราว แล้วรัน unit test, integration test, seed และ smoke ถ้าพัง PR ขึ้นกากบาทแดงก่อน merge
+
+Git workflow `issue -> branch -> commit -> pull request -> review -> merge`: repo นี้เคยใช้แล้วใน PR #1 (`add-coffee-shop-app`) ร่าง issue/PR ของ Lab 12 อยู่ใน [github-issue-pr.md](github-issue-pr.md)
+
+Commit message: ขึ้นต้นด้วย Lab ที่ทำ และแยก commit ทีละ Lab (`git log --oneline`) ไม่ใช่ "fix" เฉย ๆ ที่อ่านแล้วไม่รู้ว่าแก้อะไร
